@@ -5,360 +5,53 @@ description: Avoiding SSR context leaks, hydration mismatches, and proper compos
 
 # SSR Best Practices
 
-Patterns for avoiding common SSR pitfalls: context leaks, hydration mismatches, and composable errors.
+These apply when `ssr` is on (the default). With `ssr: false`, only the composable context rules matter (see features-composables).
 
-## The "Nuxt Instance Unavailable" Error
+## State leaks between requests
 
-This error occurs when calling Nuxt composables outside the proper context.
-
-### ❌ Wrong: Composable Outside Setup
+The server process handles many users. Anything at module scope is shared by all of them:
 
 ```ts
-// composables/bad.ts
-// Called at module level - no Nuxt context!
-const config = useRuntimeConfig()
+// Wrong: one ref for every request on the server
+const user = ref<User | null>(null)
+export const useUser = () => user
 
-export function useMyComposable() {
-  return config.public.apiBase
-}
+// Right: per request, hydrated on the client
+export const useUser = () => useState<User | null>('user', () => null)
 ```
 
-### ✅ Correct: Composable Inside Function
+The same applies to caches, API clients holding a token, and a Pinia store called at module scope.
 
-```ts
-// composables/good.ts
-export function useMyComposable() {
-  // Called inside the composable - has context
-  const config = useRuntimeConfig()
-  return config.public.apiBase
-}
-```
+## Hydration mismatches
 
-### Valid Contexts for Composables
+The client's first render must produce the same HTML as the server. Common causes:
 
-Nuxt composables work in:
-- `<script setup>` blocks
-- `setup()` function
-- `defineNuxtPlugin()` callbacks
-- `defineNuxtRouteMiddleware()` callbacks
+- Browser APIs in setup or templates (`localStorage`, `window.innerWidth`, `navigator.language`). Use `useCookie` for preferences the server must know, CSS media queries for layout, or read the value in `onMounted`.
+- Values that differ per call: `Math.random()`, `Date.now()`, locale or timezone formatting. Create them once with `useState('k', () => Math.random())`, or format on the client only.
+- Data fetched with `$fetch` in setup: the client refetches and may get a different result. Use `useFetch`.
+- Invalid HTML nesting (`<div>` inside `<p>`, `<a>` inside `<a>`): the browser repairs it before hydration.
+- iOS Safari turns phone numbers, dates and addresses into links. Add `{ name: 'format-detection', content: 'telephone=no, date=no, email=no, address=no' }` to `app.head.meta`.
 
-```ts
-// ✅ Plugin
-export default defineNuxtPlugin(() => {
-  const config = useRuntimeConfig() // Works
-})
-
-// ✅ Middleware
-export default defineNuxtRouteMiddleware(() => {
-  const route = useRoute() // Works
-})
-```
-
-## Avoid State Leaks Between Requests
-
-### ❌ Wrong: Module-level State
-
-```ts
-// composables/bad.ts
-// This state is SHARED between all requests on server!
-const globalState = ref({ user: null })
-
-export function useUser() {
-  return globalState
-}
-```
-
-### ✅ Correct: Use useState
-
-```ts
-// composables/good.ts
-export function useUser() {
-  // useState creates request-isolated state
-  return useState('user', () => ({ user: null }))
-}
-```
-
-### Why This Matters
-
-On the server, module-level state persists across requests, causing:
-- Data leaking between users
-- Security vulnerabilities
-- Memory leaks
-
-## Hydration Mismatch Prevention
-
-Hydration mismatches occur when server HTML differs from client render.
-
-### ❌ Wrong: Browser APIs in Setup
+When content must differ, render it client-only:
 
 ```vue
-<script setup>
-// localStorage doesn't exist on server!
-const theme = localStorage.getItem('theme') || 'light'
-</script>
+<ClientOnly>
+  <LocalTime :at="post.createdAt" />
+  <template #fallback><span>{{ post.createdAt }}</span></template>
+</ClientOnly>
 ```
 
-### ✅ Correct: Use SSR-safe Alternatives
+## Browser-only code
 
-```vue
-<script setup>
-// useCookie works on both server and client
-const theme = useCookie('theme', { default: () => 'light' })
-</script>
-```
+- Run DOM and browser-library code in `onMounted`, which runs only on the client.
+- Import a library that touches `window` at load time dynamically inside `onMounted`, or wrap its component in `<ClientOnly>` or name it `*.client.vue`. A top-level `import` breaks the server render.
+- `import.meta.client` / `import.meta.server` guard code and are tree-shaken. A branch that renders different markup still causes a mismatch.
+- Name a plugin `*.client.ts` for browser-only setup (analytics, error reporting).
 
-### ❌ Wrong: Random/Time-based Values
+## Server-only data
 
-```vue
-<template>
-  <div>{{ Math.random() }}</div>
-  <div>{{ new Date().toLocaleTimeString() }}</div>
-</template>
-```
+`runtimeConfig` keys outside `public` exist only on the server; reading them in a component returns `undefined` on the client. Anything put in `useState` or returned from `useFetch` is serialized into the page, so never put secrets there.
 
-### ✅ Correct: Use useState for Consistency
+## Prefetch and deferred work
 
-```vue
-<script setup>
-// Value is generated once on server, hydrated on client
-const randomValue = useState('random', () => Math.random())
-</script>
-
-<template>
-  <div>{{ randomValue }}</div>
-</template>
-```
-
-### ❌ Wrong: Conditional Rendering on Client State
-
-```vue
-<template>
-  <!-- window doesn't exist on server -->
-  <div v-if="window?.innerWidth > 768">Desktop</div>
-</template>
-```
-
-### ✅ Correct: Use CSS or ClientOnly
-
-```vue
-<template>
-  <!-- CSS media queries work on both -->
-  <div class="hidden md:block">Desktop</div>
-  <div class="md:hidden">Mobile</div>
-
-  <!-- Or use ClientOnly for JS-dependent rendering -->
-  <ClientOnly>
-    <ResponsiveComponent />
-    <template #fallback>Loading...</template>
-  </ClientOnly>
-</template>
-```
-
-### iOS Safari Phone Numbers
-
-iOS Safari auto-links phone numbers, dates, addresses and emails before hydration, causing iOS-only mismatches. Disable with `app.head.meta: [{ name: 'format-detection', content: 'telephone=no, date=no, email=no, address=no' }]`, and wrap numbers that should stay tappable in `<a href="tel:...">`.
-
-## Browser-only Code
-
-### Use `import.meta.client`
-
-```vue
-<script setup>
-if (import.meta.client) {
-  // Only runs in browser
-  window.addEventListener('scroll', handleScroll)
-}
-</script>
-```
-
-### Use `onMounted` for DOM Access
-
-```vue
-<script setup>
-const el = ref<HTMLElement>()
-
-onMounted(() => {
-  // Safe - only runs on client after hydration
-  el.value?.focus()
-  initThirdPartyLib()
-})
-</script>
-```
-
-### Dynamic Imports for Browser Libraries
-
-```vue
-<script setup>
-onMounted(async () => {
-  const { Chart } = await import('chart.js')
-  new Chart(canvas.value, config)
-})
-</script>
-```
-
-## Server-only Code
-
-### Use `import.meta.server`
-
-```vue
-<script setup>
-if (import.meta.server) {
-  // Only runs on server
-  const secrets = useRuntimeConfig().apiSecret
-}
-</script>
-```
-
-### Server Components
-
-```vue
-<!-- components/ServerData.server.vue -->
-<script setup>
-// This entire component only runs on server
-const data = await fetchSensitiveData()
-</script>
-
-<template>
-  <div>{{ data }}</div>
-</template>
-```
-
-## Async Composable Patterns
-
-### ❌ Wrong: Await Before Composable
-
-```vue
-<script setup>
-await someAsyncOperation()
-const route = useRoute() // May fail - context lost after await
-</script>
-```
-
-### ✅ Correct: Get Context First
-
-```vue
-<script setup>
-// Get all composables before any await
-const route = useRoute()
-const config = useRuntimeConfig()
-
-await someAsyncOperation()
-// Now safe to use route and config
-</script>
-```
-
-## Plugin Best Practices
-
-### Client-only Plugins
-
-```ts
-// plugins/analytics.client.ts
-export default defineNuxtPlugin(() => {
-  // Only runs on client
-  initAnalytics()
-})
-```
-
-### Server-only Plugins
-
-```ts
-// plugins/server-init.server.ts
-export default defineNuxtPlugin(() => {
-  // Only runs on server
-  initServerConnections()
-})
-```
-
-### Provide/Inject Pattern
-
-```ts
-// plugins/api.ts
-export default defineNuxtPlugin(() => {
-  const api = createApiClient()
-
-  return {
-    provide: {
-      api,
-    },
-  }
-})
-```
-
-```vue
-<script setup>
-const { $api } = useNuxtApp()
-const data = await $api.get('/users')
-</script>
-```
-
-## Third-party Library Integration
-
-### ❌ Wrong: Import at Top Level
-
-```vue
-<script setup>
-import SomeLibrary from 'browser-only-lib' // Breaks SSR
-</script>
-```
-
-### ✅ Correct: Dynamic Import
-
-```vue
-<script setup>
-let library: typeof import('browser-only-lib')
-
-onMounted(async () => {
-  library = await import('browser-only-lib')
-  library.init()
-})
-</script>
-```
-
-### Use ClientOnly Component
-
-```vue
-<template>
-  <ClientOnly>
-    <BrowserOnlyComponent />
-    <template #fallback>
-      <div class="skeleton">Loading...</div>
-    </template>
-  </ClientOnly>
-</template>
-```
-
-## Resource Hints and Deferred Work
-
-Nuxt emits `preload`/`modulepreload` for chunks the page needs and `prefetch` for lazily imported chunks, rendered as `data-href` and activated after `onNuxtReady` (`experimental.deferPrefetchHints: false` to prefetch immediately). To stop a chunk group being prefetched (e.g. signed-in-app chunks on a public prerendered page), set `chunk.prefetch = false` per entry in the `build:manifest` hook. Defer non-critical client work with `onNuxtReady(() => import('big-lib'), { timeout: 2000 })`.
-
-## Debugging SSR Issues
-
-### Check Rendering Context
-
-```vue
-<script setup>
-console.log('Server:', import.meta.server)
-console.log('Client:', import.meta.client)
-</script>
-```
-
-### Use Nuxt DevTools
-
-DevTools shows payload data and hydration state.
-
-### Common Error Messages
-
-| Error | Cause |
-|-------|-------|
-| "Nuxt instance unavailable" | Composable called outside setup context |
-| "Hydration mismatch" | Server/client HTML differs |
-| "window is not defined" | Browser API used during SSR |
-| "document is not defined" | DOM access during SSR |
-
-<!-- 
-Source references:
-- https://nuxt.com/docs/guide/concepts/auto-imports#vue-and-nuxt-composables
-- https://nuxt.com/docs/guide/best-practices/hydration
-- https://nuxt.com/docs/guide/best-practices/performance
-- https://nuxt.com/docs/getting-started/state-management#best-practices
--->
+Prefetch hints for lazy chunks render as `data-href` and activate after `onNuxtReady` (`experimental.deferPrefetchHints: false` prefetches at once). To stop a chunk group being prefetched, set `chunk.prefetch = false` in the `build:manifest` hook. Defer heavy client work with `onNuxtReady(() => import('big-lib'), { timeout: 2000 })`.

@@ -1,5 +1,4 @@
 {
-  "budget_chars": 12000,
   "sources": {
     "pm-skills": {
       "repo": "https://github.com/phuryn/pm-skills",

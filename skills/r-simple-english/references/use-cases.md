@@ -1,65 +1,53 @@
 # Use cases beyond documentation
 
-STE was built for aircraft maintenance manuals. The same properties transfer to any text where a misreading has a cost: one meaning per word, short sentences, condition-first commands. Each case below names the mode and the adaptations.
+Each case names the mode and the pattern.
 
 ## Error messages and CLI output
 
-Mode: procedural. An error message is an instruction to a reader who is in the middle of a failure.
-
-Pattern: state what happened (simple past), state the cause if known, give the command or condition that fixes it.
+Mode: procedural. The reader is in the middle of a failure. State what happened (simple past), the cause if known, then the command or condition that fixes it.
 
 > Before: Oops! Something went wrong while attempting to establish a connection. Please ensure your credentials are properly configured and try again.
-> After: Connection to the database failed. The password for user `app` was not correct. Set `DB_PASSWORD` and connect again.
+> After: Connection to Postgres failed. The password for user `app` was not correct. Set `DB_PASSWORD` and start the server again.
 
 ## Runbooks and standard operating procedures
 
-Mode: procedural. An on-call runbook is a maintenance manual, which is the text type that STE was written for.
-
-- Every step is imperative, one instruction per step, condition first.
-- A warning comes before its step: command first, risk second.
-- No sentence has more than 20 words.
+Mode: procedural, with no exceptions. An on-call runbook is the maintenance manual that STE was written for. Put each warning before its step.
 
 ## Incident reports and postmortems
 
-Mode: descriptive, simple past only. A timeline in present perfect ("we have identified") hides when things happened.
+Mode: descriptive, simple past only. Present perfect ("we have identified") hides when things happened. State what is known and write "unknown" for the rest. No hedges such as "may have impacted".
 
 > Before: We have identified an issue that may have impacted some users' ability to access the service.
-> After: Between 14:02 and 14:31 UTC, 12% of requests failed. A deploy at 14:00 removed the cache warmup step.
-
-STE bans hedges such as "may have impacted". The report states what is known and says "unknown" for the rest.
+> After: Between 14:02 and 14:31 UTC, 12% of API requests failed. A deploy at 14:00 set the Postgres pool size to 2.
 
 ## Commit messages and PR descriptions
 
-Mode: imperative subject line, descriptive body. The convention already matches STE. Apply the word swaps and the 25-word limit to the body. Delete "this PR aims to".
+Mode: imperative subject line, descriptive body. Apply the word swaps and the 25-word limit to the body. Delete "this PR aims to".
 
 ## API changelogs and release notes
 
-Mode: descriptive. One entry, one change, one sentence where possible. A "Breaking:" entry follows the warning pattern, command first: "Update your calls to `v2/users`. The `name` field split into `first_name` and `last_name`."
+Mode: descriptive. One entry, one change, one sentence where possible. A "Breaking:" entry follows the warning pattern: "Update your calls to `/v2/users`. The `name` field is now `first_name` and `last_name`."
 
 ## Instructions for AI agents (prompts, AGENTS.md, skills)
 
-Mode: procedural. A system prompt is a procedure for a reader that cannot ask questions.
+Mode: procedural. The reader cannot ask questions.
 
-- One instruction per sentence keeps each rule quotable and hard to half-follow.
+- One instruction per sentence keeps each rule quotable.
 - One word, one meaning stops the model from treating "check", "verify", and "validate" as three operations.
-- A condition first ("If the build fails, stop") beats a trailing condition, which models drop.
-- No "should". A model reads "should" as optional. Write "must" or delete the rule.
+- A model drops a trailing condition more often than a leading one.
+- A model reads "should" as optional. Write "must" or delete the rule.
 
 ## Support macros and status-page updates
 
-Mode: descriptive, 25-word limit. Many readers of these messages are non-native speakers.
+Mode: descriptive. Many readers are non-native speakers.
 
 > Before: We sincerely apologize for any inconvenience this may have caused.
-> After: The API was down for 18 minutes. Uploads made during this time were saved and will process today.
+> After: The API was down for 18 minutes. Uploads from this period were saved and will process today.
 
 ## Translation and localization prep
 
-Mode: strict. STE was written so that non-native maintenance crews can read English manuals. The same rules prepare text for machine translation. One meaning per word and complete grammar (articles, "that") remove many ambiguities that a translator must otherwise guess at.
+Mode: strict. One meaning per word and complete grammar remove the ambiguities that a translator, human or machine, must otherwise guess at.
 
 ## UI copy and empty states
 
-Mode: procedural, hard length limits. Buttons and labels are technical names and are exempt. Body copy follows the rules: "No projects yet. Create a project to start."
-
-## Where STE does not fit
-
-Do not use STE for marketing pages, launch posts, blog posts, or brand writing. STE removes persuasion. Write those texts in your own voice, and use STE for the docs that they link to.
+Mode: procedural, with hard length limits. Button and label text are technical names and are exempt. Body copy follows the rules: "No projects yet. Create a project to start."

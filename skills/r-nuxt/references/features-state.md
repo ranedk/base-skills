@@ -5,192 +5,35 @@ description: useState composable and SSR-friendly state management in Nuxt
 
 # State Management
 
-Nuxt provides `useState` for SSR-friendly reactive state that persists across components.
-
 ## useState
 
-SSR-safe replacement for `ref` that shares state across components:
-
-```vue
-<script setup lang="ts">
-// State is shared by key 'counter' across all components
-const counter = useState('counter', () => 0)
-</script>
-
-<template>
-  <div>
-    Counter: {{ counter }}
-    <button @click="counter++">+</button>
-    <button @click="counter--">-</button>
-  </div>
-</template>
-```
-
-## Creating Shared State
-
-Define reusable state composables:
+Shared by key across components, created per request on the server, and serialized into the payload so the client starts with the server value. Wrap it in a composable so the key and type live in one place:
 
 ```ts
-// composables/useUser.ts
-export function useUser() {
-  return useState<User | null>('user', () => null)
-}
-
-export function useLocale() {
-  return useState('locale', () => 'en')
-}
+// app/composables/useUser.ts
+export const useUser = () => useState<User | null>('user', () => null)
 ```
 
-```vue
-<script setup lang="ts">
-// Same state instance everywhere
-const user = useUser()
-const locale = useLocale()
-</script>
-```
+- Never use a module-level `ref` or `reactive` for shared state: on the server it is shared by every request and leaks data between users.
+- Values must be JSON-serializable (no functions, class instances, `Map`, circular refs). Nuxt's payload handles `Date`, `Set` and refs, but plain objects are safest.
+- Never put secrets in state; the payload ships to the browser.
 
-## Initializing State
+## Initializing once
 
-Use `callOnce` to initialize state with async data:
+`callOnce` runs a function once per request on the server and is skipped on hydration; use it for side effects that fill state or a store. `useAsyncData` is for returning data, not side effects.
 
-```vue
-<script setup lang="ts">
-const config = useState('site-config')
-
+```ts
 await callOnce(async () => {
-  config.value = await $fetch('/api/config')
-})
-</script>
-```
-
-## Best Practices
-
-### ❌ Don't Define State Outside Setup
-
-```ts
-// ❌ Wrong - causes memory leaks and shared state across requests
-export const globalState = ref({ user: null })
-```
-
-### ✅ Use useState Instead
-
-```ts
-// ✅ Correct - SSR-safe
-export const useGlobalState = () => useState('global', () => ({ user: null }))
-```
-
-## Clearing State
-
-```ts
-// Clear specific state
-clearNuxtState('counter')
-
-// Clear multiple states
-clearNuxtState(['counter', 'user'])
-
-// Clear all state (use with caution)
-clearNuxtState()
-```
-
-> **Nuxt 5:** `clearNuxtState` now **resets state to its `useState` init value** (via `experimental.defaults.useState.resetOnClear`, on by default) instead of setting it to `undefined`. Check for the initial value after clearing, or set `resetOnClear: false` to restore the old behavior.
-
-## With Pinia
-
-For complex state management, use Pinia:
-
-```bash
-npx nuxi module add pinia
-```
-
-```ts
-// stores/counter.ts
-export const useCounterStore = defineStore('counter', {
-  state: () => ({
-    count: 0,
-  }),
-  actions: {
-    increment() {
-      this.count++
-    },
-  },
+  useUser().value = await $fetch<User>('/me', { baseURL: apiBase })
 })
 ```
 
-```ts
-// stores/user.ts (Composition API style)
-export const useUserStore = defineStore('user', () => {
-  const user = ref<User | null>(null)
-  const isLoggedIn = computed(() => !!user.value)
+`callOnce('key', fn, { mode: 'navigation' })` reruns on every navigation.
 
-  async function login(credentials: Credentials) {
-    user.value = await $fetch('/api/login', {
-      method: 'POST',
-      body: credentials,
-    })
-  }
+## clearNuxtState
 
-  return { user, isLoggedIn, login }
-})
-```
+`clearNuxtState('user')`, an array of keys, or no argument for all. In Nuxt 5 it resets to the `useState` init value; Nuxt 4 sets it to `undefined`.
 
-```vue
-<script setup lang="ts">
-const counterStore = useCounterStore()
-const userStore = useUserStore()
+## Pinia
 
-// Initialize store data once
-await callOnce(async () => {
-  await userStore.fetchUser()
-})
-</script>
-```
-
-## Advanced: Locale Example
-
-```ts
-// composables/useLocale.ts
-export function useLocale() {
-  return useState('locale', () => useDefaultLocale().value)
-}
-
-export function useDefaultLocale(fallback = 'en-US') {
-  const locale = ref(fallback)
-
-  if (import.meta.server) {
-    const reqLocale = useRequestHeaders()['accept-language']?.split(',')[0]
-    if (reqLocale) locale.value = reqLocale
-  }
-  else if (import.meta.client) {
-    const navLang = navigator.language
-    if (navLang) locale.value = navLang
-  }
-
-  return locale
-}
-```
-
-## State Serialization
-
-`useState` values are serialized to JSON. Avoid:
-
-- Functions
-- Classes
-- Symbols
-- Circular references
-
-```ts
-// ❌ Won't work
-useState('fn', () => () => console.log('hi'))
-useState('instance', () => new MyClass())
-
-// ✅ Works
-useState('data', () => ({ name: 'John', age: 30 }))
-useState('items', () => ['a', 'b', 'c'])
-```
-
-<!-- 
-Source references:
-- https://nuxt.com/docs/getting-started/state-management
-- https://nuxt.com/docs/api/composables/use-state
-- https://nuxt.com/docs/api/utils/clear-nuxt-state
--->
+Install with `npx nuxi module add pinia`. Stores in `app/stores/` are auto-imported. Pinia state is request-scoped and serialized like `useState`. Fill stores with `callOnce`, not `useAsyncData`. In setup stores, return every state ref, or it will not be serialized or hydrated.
