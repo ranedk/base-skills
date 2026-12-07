@@ -23,6 +23,7 @@ This repo holds skills for Claude Code and Codex, for Go services on PostgreSQL,
 
 - Add, rename or remove a skill in `skills.json` and its profile, `README.md` and `docs/PRD.md` in the same change.
 - A skill that came from another project keeps the upstream license file and an `ORIGIN.md` with the source URL at a fixed commit. A merged skill lists every source.
+- After changing `bin/skills`, run `tests/run.sh`. The script must stay compatible with Bash 3.2: no associative arrays, `mapfile` or `${var,,}`.
 - When two skills conflict, ask the user which rule wins, then record it in the conflict table in `docs/PRD.md`.
 
 ## Documentation

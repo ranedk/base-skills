@@ -18,17 +18,25 @@ Skills for Claude Code and Codex, for one stack: Go services on PostgreSQL, Supa
 
 ## Install
 
-The `bin/skills` script is not built yet. Until it is, link each skill by hand. For all projects:
+Needs `git` and `jq`. Works with the Bash that ships with macOS (3.2) and on Linux.
 
 ```bash
-for s in r-create-prd r-grilling r-docs r-simple-english r-go-design r-go-errors \
-         r-go-testing r-go-debugging r-go-review r-go-security; do
-  ln -s ~/agent-skills/skills/$s ~/.claude/skills/$s
-  ln -s ~/agent-skills/skills/$s ~/.agents/skills/$s
-done
+git clone <your-remote>/agent-skills ~/agent-skills
+~/agent-skills/bin/skills link core --global     # every project
+
+cd ~/code/my-service
+~/agent-skills/bin/skills link go postgres       # this project only
 ```
 
-For one project, link into `.claude/skills/` and `.agents/skills/` in the project instead, and add those paths to `.git/info/exclude`.
+Each skill is linked for Claude Code (`.claude/skills/`) and Codex (`.agents/skills/`). Project links are symlinks into this repo, so an edit here reaches every project. `link` adds them to `.git/info/exclude`.
+
+| Command | What it does |
+| --- | --- |
+| `skills link <profile>... [--global] [--copy]` | Link profiles into this project, or into all projects. `--copy` writes real folders to commit for teammates or CI. |
+| `skills unlink <profile>... [--global]` | Remove what `link` created, except skills another linked profile uses |
+| `skills list` | Show linked profiles and skills, and their description size |
+
+`link` and `unlink` never change a file or folder they did not create. On a clash they stop, name the path and change nothing. An edited copy is never removed. To refresh copies after the skills change, delete them and link again.
 
 ## Rules the skills enforce
 

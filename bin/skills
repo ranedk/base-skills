@@ -1,0 +1,248 @@
+#!/usr/bin/env bash
+# skills: link agent-skills profiles into a project or into all projects.
+# Runs on Bash 3.2 (macOS) and later. Needs git and jq.
+set -eu
+
+die() { printf 'skills: %s\n' "$*" >&2; exit 1; }
+
+# Resolve the repo root through any symlinks to this script.
+src=$0
+while [ -L "$src" ]; do
+	dir=$(cd -P "$(dirname "$src")" && pwd)
+	src=$(readlink "$src")
+	case $src in /*) ;; *) src=$dir/$src ;; esac
+done
+REPO=$(cd -P "$(dirname "$src")/.." && pwd)
+MANIFEST=$REPO/skills.json
+MARKER=.agent-skills-copy
+
+command -v jq >/dev/null 2>&1 || die "jq is required"
+[ -f "$MANIFEST" ] || die "missing $MANIFEST"
+
+usage() {
+	cat <<'EOF'
+Usage:
+  skills link <profile>... [--global] [--copy]
+  skills unlink <profile>... [--global]
+  skills list
+
+Profiles:
+EOF
+	jq -r '.profiles | to_entries[] | "  \(.key): \(.value | join(", "))"' "$MANIFEST"
+	exit "${1:-0}"
+}
+
+# --- scope -----------------------------------------------------------------
+
+# Sets BASE (folder that holds .claude and .agents), STATE (profile list file)
+# and PROJECT (1 for a project, 0 for --global).
+set_scope() {
+	if [ "$1" = 1 ]; then
+		PROJECT=0
+		BASE=$HOME
+	else
+		PROJECT=1
+		BASE=$(git rev-parse --show-toplevel 2>/dev/null) || BASE=$(pwd -P)
+	fi
+	STATE=$BASE/.claude/agent-skills-profiles
+	DIRS="$BASE/.claude/skills $BASE/.agents/skills"
+}
+
+state_profiles() {
+	if [ -f "$STATE" ]; then grep -v '^[[:space:]]*$' "$STATE" || true; fi
+}
+
+# Skills of the given profiles, one per line, without repeats.
+skills_of() {
+	for p in "$@"; do
+		jq -r --arg p "$p" '.profiles[$p][]' "$MANIFEST"
+	done | awk '!seen[$0]++'
+}
+
+check_profiles() {
+	for p in "$@"; do
+		jq -e --arg p "$p" '.profiles | has($p)' "$MANIFEST" >/dev/null ||
+			die "unknown profile: $p (run 'skills list' to see profiles)"
+	done
+}
+
+# What a path holds: missing, link (symlink to this repo), copy (unchanged
+# copy made by link --copy), stale (copy made by link --copy, changed since),
+# or foreign (anything link did not create).
+kind() {
+	path=$1 name=$2
+	if [ -L "$path" ]; then
+		if [ "$(readlink "$path")" = "$REPO/skills/$name" ]; then echo link; else echo foreign; fi
+	elif [ ! -e "$path" ]; then
+		echo missing
+	elif [ -d "$path" ] && [ -f "$path/$MARKER" ]; then
+		if diff -r -x "$MARKER" "$REPO/skills/$name" "$path" >/dev/null 2>&1; then echo copy; else echo stale; fi
+	else
+		echo foreign
+	fi
+}
+
+# Rewrites this tool's block in .git/info/exclude so it lists the project's
+# symlinks and the state file. Copies are left for the user to commit.
+update_exclude() {
+	[ "$PROJECT" = 1 ] || return 0
+	exclude=$(cd "$BASE" && git rev-parse --git-path info/exclude 2>/dev/null) || return 0
+	case $exclude in /*) ;; *) exclude=$BASE/$exclude ;; esac
+	lines=
+	for name in $(skills_of $(state_profiles)); do
+		for d in $DIRS; do
+			if [ "$(kind "$d/$name" "$name")" = link ]; then
+				lines="$lines/${d#"$BASE"/}/$name
+"
+			fi
+		done
+	done
+	if [ -n "$lines" ]; then lines="/.claude/agent-skills-profiles
+$lines"; fi
+	mkdir -p "$(dirname "$exclude")"
+	touch "$exclude"
+	tmp=$exclude.agent-skills.tmp
+	awk '/^# >>> agent-skills$/{skip=1} !skip{print} /^# <<< agent-skills$/{skip=0}' "$exclude" >"$tmp"
+	if [ -n "$lines" ]; then
+		printf '# >>> agent-skills\n%s# <<< agent-skills\n' "$lines" >>"$tmp"
+	fi
+	mv "$tmp" "$exclude"
+}
+
+# --- commands ----------------------------------------------------------------
+
+cmd_link() {
+	global=0 copy=0 profiles=
+	for a in "$@"; do
+		case $a in
+		--global) global=1 ;;
+		--copy) copy=1 ;;
+		-*) die "unknown option: $a" ;;
+		*) profiles="$profiles $a" ;;
+		esac
+	done
+	[ -n "$profiles" ] || usage 1
+	check_profiles $profiles
+	set_scope "$global"
+	want=link
+	[ "$copy" = 1 ] && want=copy
+
+	# Check every path before changing anything.
+	todo=
+	for name in $(skills_of $profiles); do
+		for d in $DIRS; do
+			k=$(kind "$d/$name" "$name")
+			case $k in
+			missing) todo="$todo $d/$name" ;;
+			"$want") ;;
+			link | copy) die "$d/$name is already linked as a $k; unlink it first to change how it is linked" ;;
+			stale) die "$d/$name is a copy that differs from $REPO/skills/$name; nothing was changed" ;;
+			*) die "$d/$name already exists and was not created by skills link; nothing was changed" ;;
+			esac
+		done
+	done
+
+	for path in $todo; do
+		name=$(basename "$path")
+		mkdir -p "$(dirname "$path")"
+		if [ "$copy" = 1 ]; then
+			cp -R "$REPO/skills/$name" "$path"
+			echo "Copied by 'skills link --copy' from agent-skills. 'skills unlink' removes it while it is unchanged." >"$path/$MARKER"
+		else
+			ln -s "$REPO/skills/$name" "$path"
+		fi
+		echo "linked $path"
+	done
+
+	mkdir -p "$(dirname "$STATE")"
+	{ state_profiles; for p in $profiles; do echo "$p"; done; } | awk '!seen[$0]++' >"$STATE.tmp"
+	mv "$STATE.tmp" "$STATE"
+	update_exclude
+	[ -n "$todo" ] || echo "nothing to change"
+}
+
+cmd_unlink() {
+	global=0 profiles=
+	for a in "$@"; do
+		case $a in
+		--global) global=1 ;;
+		-*) die "unknown option: $a" ;;
+		*) profiles="$profiles $a" ;;
+		esac
+	done
+	[ -n "$profiles" ] || usage 1
+	check_profiles $profiles
+	set_scope "$global"
+
+	remaining=
+	for p in $(state_profiles); do
+		case " $profiles " in *" $p "*) ;; *) remaining="$remaining $p" ;; esac
+	done
+	keep=$(skills_of $remaining)
+
+	todo=
+	for name in $(skills_of $profiles); do
+		if printf '%s\n' "$keep" | grep -qx "$name"; then
+			echo "kept $name: another linked profile uses it"
+			continue
+		fi
+		for d in $DIRS; do
+			case $(kind "$d/$name" "$name") in
+			missing) ;;
+			link | copy) todo="$todo $d/$name" ;;
+			stale) die "$d/$name is a copy that was changed after linking; nothing was removed" ;;
+			*) die "$d/$name was not created by skills link; nothing was removed" ;;
+			esac
+		done
+	done
+
+	for path in $todo; do
+		rm -rf "$path"
+		echo "removed $path"
+	done
+
+	if [ -n "$remaining" ]; then
+		for p in $remaining; do echo "$p"; done >"$STATE"
+	else
+		rm -f "$STATE"
+	fi
+	update_exclude
+	[ -n "$todo" ] || echo "nothing to change"
+}
+
+desc_chars() {
+	awk 'NR==1 && $0!="---"{exit} NR>1 && $0=="---"{exit} /^description:/{sub(/^description: */,""); printf "%d", length($0); exit}' "$REPO/skills/$1/SKILL.md"
+}
+
+cmd_list() {
+	for global in 1 0; do
+		set_scope "$global"
+		if [ "$global" = 1 ]; then label="All projects ($BASE)"; else label="This project ($BASE)"; fi
+		[ "$PROJECT" = 1 ] && [ "$BASE" = "$HOME" ] && continue
+		echo "$label"
+		profiles=$(state_profiles)
+		if [ -z "$profiles" ]; then
+			echo "  no profiles linked"
+			continue
+		fi
+		echo "  profiles: $(echo $profiles)"
+		total=0
+		for name in $(skills_of $profiles); do
+			kinds=
+			for d in $DIRS; do kinds="$kinds $(kind "$d/$name" "$name")"; done
+			c=$(desc_chars "$name")
+			total=$((total + c))
+			printf '  %-22s %-16s %5s chars\n' "$name" "$(echo $kinds | tr ' ' /)" "$c"
+		done
+		echo "  description total: $total chars"
+	done
+	echo "(link and copy states are shown as Claude Code/Codex)"
+}
+
+case ${1:-} in
+link) shift; cmd_link "$@" ;;
+unlink) shift; cmd_unlink "$@" ;;
+list) shift; cmd_list ;;
+-h | --help | help | '') usage 0 ;;
+*) die "unknown command: $1" ;;
+esac

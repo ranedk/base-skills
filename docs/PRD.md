@@ -226,6 +226,14 @@ The tool is one Bash script, `bin/skills`, that depends only on `git` and `jq`. 
 2. `link` and `unlink` never overwrite or delete a file, folder or link they did not create. On a clash, they stop, name the path and change nothing.
 3. Project symlinks point into the home folder, so `link` adds them to `.git/info/exclude`. With `--copy`, files are left for the user to commit.
 
+### How `bin/skills` works
+
+- **Linked profiles** are listed in `.claude/agent-skills-profiles`, in the project or in the home folder for `--global`. `unlink` reads it to keep skills that another linked profile still uses.
+- **What `link` created:** a symlink that points into this repo's `skills/`, or a folder holding the `.agent-skills-copy` marker whose files still match the repo. Anything else is never changed or removed.
+- **An edited copy is never removed.** This includes a copy that differs only because the repo's skill changed later. To refresh copies, delete them and run `link --copy` again.
+- **Git exclusion** is one block between `# >>> agent-skills` and `# <<< agent-skills` in `.git/info/exclude`. It is rebuilt from what is on disk after every `link` and `unlink`, and removed when nothing is linked.
+- `tests/run.sh` covers every rule above. It passes on Bash 5 and on Bash 3.2 (Docker `bash:3.2`).
+
 ### Checks
 
 | Check | Result |
@@ -269,12 +277,12 @@ These rules guide the agent but do not force it. A rule that must never be broke
 
 ## Build order
 
-Done: all 18 skills are in `skills/`, with `skills.json`, `README.md`, `AGENTS.md`, `CLAUDE.md` and this PRD in `docs/`.
+Done: all 18 skills are in `skills/`, with `skills.json`, `README.md`, `AGENTS.md`, `CLAUDE.md` and this PRD in `docs/`. `link`, `unlink` and `list` work, and Claude Code finds and loads symlinked project skills, including files in `references/`.
 
 Each remaining step leaves the repo usable.
 
-1. **Check.** Build `check` and run it in CI.
-2. **Link them.** Build `link`, `unlink` and `list`, and test both agents.
+1. **Check.** Build `check` and run it and `tests/run.sh` in CI.
+2. **Test Codex.** Install Codex and confirm it finds symlinked skills in `.agents/skills`; if not, use `--copy` for Codex.
 3. **Write `templates/AGENTS.md`.**
 4. **Try it on one real project.** Use it for a week, then remove skills that never trigger or trigger wrongly.
 
@@ -284,9 +292,9 @@ Version 1 is done when all of these pass:
 
 - [ ] On a clean machine, clone plus `link core --global` takes under one minute.
 - [ ] After `link go postgres`, Claude Code and Codex both list the 4 project skills and the 10 core skills.
-- [ ] Running `link` twice changes nothing the second time, and `git status` in the project stays clean.
-- [ ] `link` stops without changes when a real folder with the same name already exists.
-- [ ] `unlink go` removes the 3 `go` skills and leaves every other skill in place.
+- [x] Running `link` twice changes nothing the second time, and `git status` in the project stays clean.
+- [x] `link` stops without changes when a real folder with the same name already exists.
+- [x] `unlink go` removes the 3 `go` skills and leaves every other skill in place.
 - [ ] `check` fails when a license is removed or a skill names an `r-` skill that does not exist.
 - [ ] Asked to add a SQLite write path in Go, each agent picks `r-go-sqlite` unprompted in at least 4 of 5 fresh sessions.
 - [ ] The script tests pass on macOS and Linux.
@@ -296,7 +304,7 @@ Version 1 is done when all of these pass:
 | Risk | Response |
 | --- | --- |
 | A skill has wrong or outdated instructions | Code in skills is compiled before commit; review skills that trigger wrongly after the trial week |
-| Codex does not find symlinked skills, as [one user reported in April 2026](https://community.openai.com/t/local-skills-in-agents-skills-are-no-longer-discovered-in-new-codex-sessions/1379522) | Test in step 2; use `--copy` for Codex if it fails |
+| Codex does not find symlinked skills, as [one user reported in April 2026](https://community.openai.com/t/local-skills-in-agents-skills-are-no-longer-discovered-in-new-codex-sessions/1379522) | Claude Code works with symlinks; test Codex in step 2; use `--copy` for Codex if it fails |
 | The wrong skill triggers, or none does | Tighten the description or the routing in `AGENTS.md` |
 | Skills fall behind Go, pgx or Nuxt releases | Check the versions named in skills when a project upgrades |
 
