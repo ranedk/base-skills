@@ -62,6 +62,14 @@
       "license_files": [
         "LICENSE"
       ]
+    },
+    "antfu": {
+      "repo": "https://github.com/antfu/skills",
+      "commit": "891e3274dce6202665d6ad8bf5c5e629c102f31f",
+      "license": "MIT",
+      "license_files": [
+        "LICENSE.md"
+      ]
     }
   },
   "skills": {
@@ -171,6 +179,11 @@
       "source": "vuejs",
       "path": "skills/vue-best-practices",
       "upstream_name": "vue-best-practices"
+    },
+    "r-nuxt": {
+      "source": "antfu",
+      "path": "skills/nuxt",
+      "upstream_name": "nuxt"
     }
   },
   "profiles": {
@@ -205,7 +218,8 @@
       "r-frontend-design"
     ],
     "vue": [
-      "r-vue-best-practices"
+      "r-vue-best-practices",
+      "r-nuxt"
     ]
   }
 }

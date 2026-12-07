@@ -144,6 +144,7 @@ The manifest key is the prefixed name, and `upstream_name` keeps the original.
 - **`supabase-postgres-best-practices` is left out.** Almost all of it is general Postgres advice that `r-golang-postgres` already covers, and it asks to be loaded before writing migrations. Its Supabase-specific advice on row-level security is in `r-golang-postgres/references/pgx.md`.
 - **`postgres-database-migration` (timescale/pg-aiguide) is left out.** It writes migrations, which the database rules forbid. TimescaleDB practices are in `r-golang-postgres/references/timescale.md` instead.
 - **`code-review` expects an issue tracker.** Upstream sets this up with `/setup-matt-pocock-skills`, which is not included. The project `AGENTS.md` names the tracker instead.
+- **`nuxt` describes Nuxt 5.** Some projects use Nuxt 4, so the project `AGENTS.md` states the version.
 - **Svelte is left out.** The `svelte` profile was dropped; add it back later if a project needs it.
 - **`golang-how-to` is left out.** It routes to the full Go pack, most of which is not installed here. `AGENTS.md` does the routing.
 - **Impeccable is not copied.** It includes an engine binary and an optional hook, so install it per frontend project with `npx impeccable install`.
@@ -291,12 +292,14 @@ Covers `pgxpool` setup, parameters, scanning, NULLs, keyset pagination, `CopyFro
 - Schema change: ask whether a migration is needed. Never write a migration by hand.
 - Logging, metrics or tracing: use `r-golang-observability`.
 - New screen: use `r-frontend-design`.
+- Vue code: use `r-vue-best-practices`. Nuxt app: also use `r-nuxt`.
 - Architecture decision (ADR) or domain terms: use `r-domain-modeling`. It owns `docs/adr/` and `GLOSSARY.md`; do not use the ADR rules in `r-documentation-and-adrs`.
 - User-facing docs: use `r-simple-english` in strict mode.
 - Login, payments or user input: run `r-security-review` before merge.
 
 ## Project facts
 - Issue tracker: <GitHub Issues, Linear, or none>
+- Nuxt version: <4 or 5>. `r-nuxt` describes Nuxt 5. On Nuxt 4, follow the project's code and the Nuxt 4 docs where they differ: Nitro v2, auto-imported server utilities, untyped routes.
 - Test command: <command>
 - Lint command: <command>
 ```
