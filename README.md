@@ -2,7 +2,7 @@
 
 Skills for Claude Code and Codex, for one stack: Go services on PostgreSQL, Supabase or SQLite, with an optional Vue or Nuxt frontend. Every skill is named `r-<name>` so it never clashes with built-in or plugin skills.
 
-**Nuxt server routes and server-side rendering are not covered yet.** Most projects use the Nuxt app as a client of the Go service and do not need SSR. `r-nuxt` describes both, but no skill decides whether a project uses Nuxt `server/` routes or SSR. Decide that per project and write it in the project's `AGENTS.md`.
+**Nuxt server routes and server-side rendering are not covered yet.** Most projects use the Nuxt app as a client of the Go service and do not need SSR. `r-nuxt` describes both, but no skill decides whether a project uses Nuxt `server/` routes or SSR. Decide that per project and write it in the project's `AGENTS.md` (`templates/AGENTS.md` has a line for it).
 
 ## Profiles
 
@@ -35,6 +35,8 @@ Each skill is linked for Claude Code (`.claude/skills/`) and Codex (`.agents/ski
 | `skills link <profile>... [--global] [--copy]` | Link profiles into this project, or into all projects. `--copy` writes real folders to commit for teammates or CI. |
 | `skills unlink <profile>... [--global]` | Remove what `link` created, except skills another linked profile uses |
 | `skills list` | Show linked profiles and skills, and their description size |
+
+Then copy `templates/AGENTS.md` into the project as `AGENTS.md`, trim it to the stack, and add a `CLAUDE.md` containing `@AGENTS.md`.
 
 `link` and `unlink` never change a file or folder they did not create. On a clash they stop, name the path and change nothing. An edited copy is never removed. To refresh copies after the skills change, delete them and link again.
 

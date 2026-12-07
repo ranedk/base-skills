@@ -1,6 +1,6 @@
 # Working on agent-skills
 
-This repo holds skills for Claude Code and Codex, for Go services on PostgreSQL, Supabase or SQLite, with an optional Vue or Nuxt frontend. `docs/PRD.md` is the plan; `skills.json` lists every skill and profile.
+This repo holds skills for Claude Code and Codex, for Go services on PostgreSQL, Supabase or SQLite, with an optional Vue or Nuxt frontend. `skills.json` lists every skill and profile; `README.md` explains the profiles and `bin/skills`. `templates/AGENTS.md` is the starter routing file for projects.
 
 ## Writing a skill
 
@@ -16,15 +16,18 @@ This repo holds skills for Claude Code and Codex, for Go services on PostgreSQL,
 
 - Never write database migrations by hand. Ask whether a migration is needed; Django generates them in deployment. In development the schema is one file.
 - Tests come after the code works, chosen by risk, against a real database. No mocks of the database or of the project's own packages.
+- Mocks only for external services, as hand-written fakes. Tests ask once per project which database to use.
 - Keyset pagination in SQL, cursor pagination in APIs. JSON field names in `snake_case`.
+- Docs and ADRs describe the latest state; a changed decision gets a new ADR and the old one is deleted.
+- `r-simple-english` applies to documents only, not chat replies.
 - Postgres, Supabase and SQLite only. No MySQL or SQL Server.
 
 ## Changing the repo
 
-- Add, rename or remove a skill in `skills.json` and its profile, `README.md` and `docs/PRD.md` in the same change.
+- Add, rename or remove a skill in `skills.json` and its profile, and in `README.md`, in the same change.
 - A skill that came from another project keeps the upstream license file and an `ORIGIN.md` with the source URL at a fixed commit. A merged skill lists every source.
-- After changing `bin/skills`, run `tests/run.sh`. The script must stay compatible with Bash 3.2: no associative arrays, `mapfile` or `${var,,}`.
-- When two skills conflict, ask the user which rule wins, then record it in the conflict table in `docs/PRD.md`.
+- After changing `bin/skills`, run `tests/run.sh`. It must only change files and links it created (a symlink into `skills/`, or a copy holding `.agent-skills-copy`) and must stop without changes on any clash. The script must stay compatible with Bash 3.2: no associative arrays, `mapfile` or `${var,,}`.
+- When two skills conflict, ask the user which rule wins, then add the rule to "Rules every skill follows" above.
 
 ## Documentation
 
