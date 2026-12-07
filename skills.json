@@ -140,6 +140,9 @@
     },
     "r-golang-testing": {
       "source": "custom"
+    },
+    "r-golang-observability": {
+      "source": "custom"
     }
   },
   "profiles": {
@@ -161,7 +164,8 @@
       "r-golang-error-handling",
       "r-golang-concurrency",
       "r-golang-safety",
-      "r-golang-testing"
+      "r-golang-testing",
+      "r-golang-observability"
     ],
     "postgres": [
       "r-golang-postgres"

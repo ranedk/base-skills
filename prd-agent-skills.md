@@ -4,7 +4,7 @@ Dec 7, 2026 · @Dev
 
 ## Summary
 
-Build one private git repo, `agent-skills`, that holds every skill used across projects. A small script links the right set into each project for both Claude Code and Codex. Version 1 ships 24 skills: 20 copied from public repos at fixed commits, and four written in-house: `r-writing-tests`, `r-golang-testing`, `r-golang-postgres` and `r-golang-sqlite`. Every skill this repo adds is named with the prefix `r-`. The repo is under the MIT licence; copied skills keep their own licences.
+Build one private git repo, `agent-skills`, that holds every skill used across projects. A small script links the right set into each project for both Claude Code and Codex. Version 1 ships 24 skills: 19 copied from public repos at fixed commits, and five written in-house: `r-writing-tests`, `r-golang-testing`, `r-golang-observability`, `r-golang-postgres` and `r-golang-sqlite`. Every skill this repo adds is named with the prefix `r-`. The repo is under the MIT licence; copied skills keep their own licences.
 
 ### Problem
 
@@ -63,6 +63,7 @@ agent-skills/
 ├── custom/                # written here
 │   ├── r-writing-tests/
 │   ├── r-golang-testing/
+│   ├── r-golang-observability/
 │   ├── r-golang-postgres/
 │   │   ├── SKILL.md
 │   │   └── references/    # pgx.md, timescale.md
@@ -92,7 +93,7 @@ Skills are grouped into seven profiles. `core` goes on globally; each project ad
 | Profile | Skills | Count | Description size (characters) |
 | --- | --- | --- | --- |
 | `core` | `create-prd`, `grill-me`, `grilling`, `codebase-design`, `domain-modeling`, `api-and-interface-design`, `writing-tests` (custom), `diagnosing-bugs`, `code-review`, `security-review`, `documentation-and-adrs`, `simple-english` | 12 | 3,797 |
-| `go` | `golang-error-handling`, `golang-concurrency`, `golang-safety`, `golang-testing` (custom), `golang-observability` | 5 | 3,301 |
+| `go` | `golang-error-handling`, `golang-concurrency`, `golang-safety`, `golang-testing` (custom), `golang-observability` (custom) | 5 | 2,881 |
 | `postgres` | `golang-postgres` (custom) | 1 | 367 |
 | `sqlite` | `golang-sqlite` (custom) | 1 | 352 |
 | `design` | `frontend-design` | 1 | 204 |
@@ -101,9 +102,9 @@ Skills are grouped into seven profiles. `core` goes on globally; each project ad
 
 `tdd` from `mattpocock/skills` was reviewed and replaced by the custom `r-writing-tests`: tests are written after the implementation, chosen by risk, and each one has a single reason to fail. Coverage and test count are not goals.
 
-Descriptions matter because agents load them at the start of a session. At about four characters a token, `core` + `go` + `postgres` costs roughly 1,900 tokens.
+Descriptions matter because agents load them at the start of a session. At about four characters a token, `core` + `go` + `postgres` costs roughly 1,800 tokens.
 
-`golang-observability` covers logging with `slog`. `simple-english` covers ASD-STE100: plain mode is the default, and strict mode runs when asked for.
+`golang-observability` covers logging with `slog`, plus metrics, tracing and profiling when a project uses them. `simple-english` covers ASD-STE100: plain mode is the default, and strict mode runs when asked for.
 
 ### Sources and starting commits
 
@@ -141,6 +142,7 @@ The manifest key is the prefixed name, and `upstream_name` keeps the original.
 - **`domain-modeling` owns ADRs and `GLOSSARY.md`.** `documentation-and-adrs` also has ADR rules (another folder and template, and it keeps old ADRs). The project `AGENTS.md` routes ADRs to `r-domain-modeling`.
 - **`golang-database` is replaced by two custom skills.** It forbade schema work and SQL features such as triggers and row-level security, required mocks in database tests, and covered MySQL. `r-golang-postgres` and `r-golang-sqlite` keep its good rules and follow the database rules below.
 - **`golang-testing` is replaced by a custom skill.** It mocked the database with `testify/mock`, scaffolded a test per function with `gotests`, and used a separate schema and `time.Sleep` in integration tests. `r-golang-testing` keeps its Go mechanics and leaves what to test to `r-writing-tests`.
+- **`golang-observability` is replaced by a custom skill.** Its definition of done required metrics, spans, dashboards and product-analytics events for every feature, it promoted the author's `slog` handler libraries, and its `otelslog` example drops all log output when no OpenTelemetry log pipeline is set up. `r-golang-observability` starts with `slog` and adds Prometheus, OpenTelemetry or pprof only when the project uses them or the user asks.
 - **`supabase-postgres-best-practices` is left out.** Almost all of it is general Postgres advice that `r-golang-postgres` already covers, and it asks to be loaded before writing migrations. Its Supabase-specific advice on row-level security is in `r-golang-postgres/references/pgx.md`.
 - **`postgres-database-migration` (timescale/pg-aiguide) is left out.** It writes migrations, which the database rules forbid. TimescaleDB practices are in `r-golang-postgres/references/timescale.md` instead.
 - **`code-review` expects an issue tracker.** Upstream sets this up with `/setup-matt-pocock-skills`, which is not included. The project `AGENTS.md` names the tracker instead.
@@ -239,6 +241,7 @@ The 12,000-character limit is a starting value, about 3,000 tokens. Codex caps i
 | Skill | Profile | What it does |
 | --- | --- | --- |
 | `r-writing-tests` | `core` | Writes a small set of tests after the code works, chosen by risk, each with one reason to fail |
+| `r-golang-observability` | `go` | `slog` setup, request logging, no personal data in logs, and Prometheus, OpenTelemetry and pprof only when wanted |
 | `r-golang-testing` | `go` | Go test mechanics: layout, table tests, `t.Parallel`, fakes for external services, `synctest`, `goleak`, `-race`, fuzzing, `httptest` |
 | `r-golang-postgres` | `postgres` | Go with PostgreSQL, Supabase and TimescaleDB through `pgx` |
 | `r-golang-sqlite` | `sqlite` | Go with SQLite through `database/sql` |
@@ -309,9 +312,9 @@ These rules guide the agent but do not force it. A rule that must never be broke
 Each step leaves the repo usable.
 
 1. **Set up the repo.** Create the layout, `README.md`, `AGENTS.md`, `CLAUDE.md` and a complete `skills.json`. Save this PRD as `docs/PRD.md`.
-2. **Copy the skills.** Build `sync` and `check`, then commit the 20 upstream skills with their licences, and `r-writing-tests`.
+2. **Copy the skills.** Build `sync` and `check`, then commit the 19 upstream skills with their licences, and `r-writing-tests`.
 3. **Link them.** Build `link`, `unlink` and `list`, and test both agents.
-4. **Write `r-golang-testing`, `r-golang-postgres` and `r-golang-sqlite`.** Add them to their profiles and finish `templates/AGENTS.md`.
+4. **Write `r-golang-testing`, `r-golang-observability`, `r-golang-postgres` and `r-golang-sqlite`.** Add them to their profiles and finish `templates/AGENTS.md`.
 5. **Try it on one real project.** Use it for a week, then remove skills that never trigger or trigger wrongly.
 6. **Handle updates.** Build `outdated` and `diff`, and run `check` in CI.
 
