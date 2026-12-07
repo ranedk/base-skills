@@ -121,6 +121,12 @@
       "source": "samber-go",
       "path": "skills/golang-error-handling",
       "upstream_name": "golang-error-handling"
+    },
+    "r-golang-postgres": {
+      "source": "custom"
+    },
+    "r-golang-sqlite": {
+      "source": "custom"
     }
   },
   "profiles": {
@@ -140,6 +146,12 @@
     ],
     "go": [
       "r-golang-error-handling"
+    ],
+    "postgres": [
+      "r-golang-postgres"
+    ],
+    "sqlite": [
+      "r-golang-sqlite"
     ]
   }
 }
