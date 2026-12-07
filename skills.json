@@ -127,6 +127,11 @@
     },
     "r-golang-sqlite": {
       "source": "custom"
+    },
+    "r-golang-concurrency": {
+      "source": "samber-go",
+      "path": "skills/golang-concurrency",
+      "upstream_name": "golang-concurrency"
     }
   },
   "profiles": {
@@ -145,7 +150,8 @@
       "r-simple-english"
     ],
     "go": [
-      "r-golang-error-handling"
+      "r-golang-error-handling",
+      "r-golang-concurrency"
     ],
     "postgres": [
       "r-golang-postgres"
