@@ -1,25 +1,21 @@
 ---
 name: r-nuxt
-description: Nuxt full-stack Vue framework with SSR, auto-imports, and file-based routing. Use when working with Nuxt apps, server routes, useFetch, middleware, or hybrid rendering.
-metadata:
-  author: Anthony Fu
-  version: "2026.11.5"
-  source: Generated from https://github.com/nuxt/nuxt, scripts located at https://github.com/antfu/skills
+description: Nuxt 4 and 5 apps - directory layout, routing, useFetch and useAsyncData, server routes, state, rendering modes and SSR hydration. Use when working in a Nuxt project, with r-vue for the Vue code.
 ---
 
-Nuxt is a full-stack Vue framework that provides server-side rendering, file-based routing, auto-imports, and a powerful module system. It uses Nitro as its server engine for universal deployment across Node.js, serverless, and edge platforms.
+# Nuxt
 
-> The skill is based on Nuxt 5.x (`5.0.0-0`), generated at 2026-11-05.
+The references describe Nuxt 5. Check `nuxt` in `package.json` first.
 
-> **Directory layout:** the default `srcDir` is `app/` — Vue app code (`app.vue`, `components/`, `composables/`, `pages/`, etc.) lives under `app/`, while `server/`, `shared/`, `public/`, `modules/`, `layers/` and `nuxt.config.ts` stay at the project root. The `~`/`@` aliases point at `app/`; use `~~`/`@@` for the root.
-
-> **Nuxt 5 note:** Nuxt 5 makes many former experimental flags the default. The biggest shifts for agents: server code moves to **Nitro v3** (h3 v2, Web-standard `Request`/`Response`), server utilities import from **`nuxt/server`** and are no longer auto-imported by default, `$fetch`/`useFetch` are **typed from generated route types**, routing is **case-sensitive** and **typed** by default, and the bundler is **Vite 8 (Rolldown)**. Nuxt 5 requires Node `22.19`/`24.11`+. A Nitro v2 compatibility layer (`nitroLegacy`) keeps older server code building during migration. See individual references for details.
+- **Both versions:** Vue code lives under `app/` (`~` and `@` point there); `server/`, `shared/`, `public/` and `nuxt.config.ts` stay at the root (`~~`, `@@`).
+- **Nuxt 5:** Nitro v3 (h3 v2, Web-standard `Request` and `Response`), server utilities imported from `nuxt/server`, typed and case-sensitive routes, `$fetch` and `useFetch` typed from route types, Vite 8, Node 22.19+.
+- **Nuxt 4:** Nitro v2, auto-imported server utilities, untyped routes. Where a reference shows Nuxt 5 behaviour, follow the project's existing code and the Nuxt 4 docs.
 
 ## Core
 
 | Topic | Description | Reference |
 |-------|-------------|-----------|
-| Directory Structure | Nuxt 4 `app/` srcDir, `shared/`, aliases, conventions | [core-directory-structure](references/core-directory-structure.md) |
+| Directory Structure | `app/` srcDir, `shared/`, aliases, conventions | [core-directory-structure](references/core-directory-structure.md) |
 | Configuration | nuxt.config.ts, app.config.ts, aliases, Nuxt 5 defaults, jiti removal, experimental | [core-config](references/core-config.md) |
 | CLI Commands | Dev server, build, generate, preview, and utility commands | [core-cli](references/core-cli.md) |
 | Routing | File-based routing, case-sensitive + typed routes, named views, layout props, middleware | [core-routing](references/core-routing.md) |

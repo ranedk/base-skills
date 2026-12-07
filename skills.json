@@ -4,72 +4,47 @@
     "pm-skills": {
       "repo": "https://github.com/phuryn/pm-skills",
       "commit": "9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef",
-      "license": "MIT",
-      "license_files": [
-        "LICENSE"
-      ]
+      "license": "MIT"
     },
     "mattpocock": {
       "repo": "https://github.com/mattpocock/skills",
       "commit": "3e16bfae7f8810fc16e49adce5e7fe0773c79762",
-      "license": "MIT",
-      "license_files": [
-        "LICENSE"
-      ]
+      "license": "MIT"
     },
     "addyosmani": {
       "repo": "https://github.com/addyosmani/agent-skills",
       "commit": "57d90c8b288b6d87787e6451f24af6e095ef4488",
-      "license": "MIT",
-      "license_files": [
-        "LICENSE"
-      ]
+      "license": "MIT"
     },
     "sentry": {
       "repo": "https://github.com/getsentry/skills",
       "commit": "a582c51ee29d0f35e6ac321340796f77d43da733",
-      "license": "Apache-2.0",
-      "license_files": [
-        "LICENSE"
-      ]
+      "license": "Apache-2.0"
     },
     "simpleenglish": {
       "repo": "https://github.com/AminBlg/SimpleEnglish",
       "commit": "300432a9e4c473229a7049ab61b8ca2522d9214c",
-      "license": "MIT",
-      "license_files": [
-        "LICENSE"
-      ]
+      "license": "MIT"
     },
     "samber-go": {
       "repo": "https://github.com/samber/cc-skills-golang",
       "commit": "545e9d9aaf00df6a5ac8ff6c7bb3f977a6621bbf",
-      "license": "MIT",
-      "license_files": [
-        "LICENSE"
-      ]
+      "license": "MIT"
     },
     "anthropics": {
       "repo": "https://github.com/anthropics/skills",
       "commit": "c82f95bc9d46711013adb11f692bcd915f559ce0",
-      "license": "Apache-2.0 (per skill)",
-      "license_files": []
+      "license": "Apache-2.0 (per skill)"
     },
     "vuejs": {
       "repo": "https://github.com/vuejs-ai/skills",
       "commit": "198f0cd8f7f9c0a3d9b566ccc16de6677519ee78",
-      "license": "MIT",
-      "license_files": [
-        "LICENSE"
-      ]
+      "license": "MIT"
     },
     "antfu": {
       "repo": "https://github.com/antfu/skills",
       "commit": "891e3274dce6202665d6ad8bf5c5e629c102f31f",
-      "license": "MIT",
-      "license_files": [
-        "LICENSE.md"
-      ]
+      "license": "MIT"
     }
   },
   "skills": {
@@ -79,102 +54,81 @@
         "path": "pm-execution/skills/create-prd"
       }
     },
-    "r-grilling": {
-      "origin": {
-        "source": "mattpocock",
-        "path": "skills/productivity/grilling"
-      }
-    },
-    "r-grill-me": {
-      "origin": {
-        "source": "mattpocock",
-        "path": "skills/productivity/grill-me"
-      },
-      "requires": [
-        "r-grilling"
+    "r-docs": {
+      "origin": [
+        {
+          "source": "mattpocock",
+          "path": "skills/engineering/domain-modeling"
+        },
+        {
+          "source": "addyosmani",
+          "path": "skills/documentation-and-adrs"
+        }
       ]
     },
-    "r-codebase-design": {
+    "r-frontend-design": {
       "origin": {
-        "source": "mattpocock",
-        "path": "skills/engineering/codebase-design"
+        "source": "anthropics",
+        "path": "skills/frontend-design"
       }
     },
-    "r-domain-modeling": {
-      "origin": {
-        "source": "mattpocock",
-        "path": "skills/engineering/domain-modeling"
-      }
-    },
-    "r-api-and-interface-design": {
-      "origin": {
-        "source": "addyosmani",
-        "path": "skills/api-and-interface-design"
-      }
-    },
-    "r-diagnosing-bugs": {
-      "origin": {
-        "source": "mattpocock",
-        "path": "skills/engineering/diagnosing-bugs"
-      }
-    },
-    "r-code-review": {
-      "origin": {
-        "source": "mattpocock",
-        "path": "skills/engineering/code-review"
-      }
-    },
-    "r-security-review": {
-      "origin": {
-        "source": "sentry",
-        "path": "skills/security-review"
-      },
-      "license": "CC-BY-SA-4.0 (OWASP-derived references) + Apache-2.0"
-    },
-    "r-documentation-and-adrs": {
-      "origin": {
-        "source": "addyosmani",
-        "path": "skills/documentation-and-adrs"
-      }
-    },
-    "r-simple-english": {
-      "origin": {
-        "source": "simpleenglish",
-        "path": "skills/simple-english"
-      }
-    },
-    "r-golang-error-handling": {
-      "origin": {
-        "source": "samber-go",
-        "path": "skills/golang-error-handling"
-      }
-    },
-    "r-golang-postgres": {},
-    "r-golang-sqlite": {},
-    "r-golang-concurrency": {
+    "r-go-concurrency": {
       "origin": {
         "source": "samber-go",
         "path": "skills/golang-concurrency"
       }
     },
-    "r-golang-safety": {
+    "r-go-debugging": {
+      "origin": {
+        "source": "mattpocock",
+        "path": "skills/engineering/diagnosing-bugs"
+      }
+    },
+    "r-go-design": {
+      "origin": [
+        {
+          "source": "mattpocock",
+          "path": "skills/engineering/codebase-design"
+        },
+        {
+          "source": "addyosmani",
+          "path": "skills/api-and-interface-design"
+        }
+      ]
+    },
+    "r-go-errors": {
+      "origin": {
+        "source": "samber-go",
+        "path": "skills/golang-error-handling"
+      }
+    },
+    "r-go-observability": {},
+    "r-go-postgres": {},
+    "r-go-review": {
+      "origin": {
+        "source": "mattpocock",
+        "path": "skills/engineering/code-review"
+      }
+    },
+    "r-go-safety": {
       "origin": {
         "source": "samber-go",
         "path": "skills/golang-safety"
       }
     },
-    "r-golang-observability": {},
-    "r-frontend-design": {
+    "r-go-security": {
       "origin": {
-        "source": "anthropics",
-        "path": "skills/frontend-design"
+        "source": "sentry",
+        "path": "skills/security-review"
       },
       "license": "Apache-2.0"
     },
-    "r-vue-best-practices": {
+    "r-go-sqlite": {},
+    "r-go-testing": {},
+    "r-grilling": {
       "origin": {
-        "source": "vuejs",
-        "path": "skills/vue-best-practices"
+        "source": "mattpocock",
+        "path": "skills/productivity/grilling"
       }
     },
     "r-nuxt": {
@@ -183,38 +137,46 @@
         "path": "skills/nuxt"
       }
     },
-    "r-go-testing": {}
+    "r-simple-english": {
+      "origin": {
+        "source": "simpleenglish",
+        "path": "skills/simple-english"
+      }
+    },
+    "r-vue": {
+      "origin": {
+        "source": "vuejs",
+        "path": "skills/vue-best-practices"
+      }
+    }
   },
   "profiles": {
     "core": [
       "r-create-prd",
       "r-grilling",
-      "r-grill-me",
-      "r-codebase-design",
-      "r-domain-modeling",
-      "r-api-and-interface-design",
-      "r-diagnosing-bugs",
-      "r-code-review",
-      "r-security-review",
-      "r-documentation-and-adrs",
+      "r-docs",
       "r-simple-english",
-      "r-go-testing"
+      "r-go-design",
+      "r-go-errors",
+      "r-go-testing",
+      "r-go-debugging",
+      "r-go-review",
+      "r-go-security"
     ],
     "go": [
-      "r-golang-error-handling",
-      "r-golang-concurrency",
-      "r-golang-safety",
-      "r-golang-observability"
+      "r-go-concurrency",
+      "r-go-safety",
+      "r-go-observability"
     ],
     "postgres": [
-      "r-golang-postgres"
+      "r-go-postgres"
     ],
     "sqlite": [
-      "r-golang-sqlite"
+      "r-go-sqlite"
     ],
     "frontend": [
       "r-frontend-design",
-      "r-vue-best-practices",
+      "r-vue",
       "r-nuxt"
     ]
   }

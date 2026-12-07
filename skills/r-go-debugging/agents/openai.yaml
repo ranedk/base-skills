@@ -1,0 +1,3 @@
+interface:
+  display_name: "Go Debugging"
+  short_description: "Diagnose hard Go bugs and performance regressions"

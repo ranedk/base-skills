@@ -1,0 +1,3 @@
+interface:
+  display_name: "Docs"
+  short_description: "Glossary, ADRs, doc comments and READMEs, latest state only"

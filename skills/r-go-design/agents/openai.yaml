@@ -1,0 +1,3 @@
+interface:
+  display_name: "Go Design"
+  short_description: "Go packages, interfaces and HTTP APIs"

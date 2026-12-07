@@ -1,28 +1,11 @@
 ---
 name: r-simple-english
-description: |
-  Write or rewrite text in plain, layman-readable English in the spirit of
-  ASD-STE100 Simplified Technical English: short sentences, active voice,
-  simple tenses, one word one meaning, condition before command, every
-  technical term defined at first use, no AI slop. Default mode is Plain.
-  Strict mode applies full STE vocabulary compliance when the user names
-  STE, ASD-STE100, or compliance. Use for documentation, READMEs, runbooks,
-  procedures, error messages, release notes, incident reports, API guides,
-  and explanations for readers outside the field. Also use when the user
-  says "STE", "Simplified Technical English", "ASD-STE100", "plain English",
-  "layman's terms", "explain it simply", "no jargon", "de-slop", "make this
-  readable", "write for non-native readers", or asks for docs that translate
-  well. The same rules govern the reply: answer first, prose by default.
-license: MIT
-compatibility: claude-code cursor codex gemini-cli opencode
-metadata:
-  version: "2.1.2"
-  standard: ASD-STE100 Issue 9 (2025-01-15)
+description: Write or rewrite text in plain English based on ASD-STE100 - short sentences, active voice, one word one meaning, terms defined at first use, no filler. Plain mode by default; strict STE mode when the user names STE or ASD-STE100. Use for READMEs, runbooks, error messages, release notes, incident reports and user docs, or when asked for plain English, no jargon or "de-slop".
 ---
 
 # Simple English
 
-Write plain English that a smart reader outside your field understands on one read. The rules come from ASD-STE100, the controlled language that aerospace uses for maintenance manuals. Two registers exist: the document you write or rewrite, and the reply you type in chat. Each has its own short rule set below.
+Write plain English that a smart reader outside the field understands on one read. The rules come from ASD-STE100, the controlled language of aerospace maintenance manuals. One rule set covers documents; a shorter one covers chat replies.
 
 ## The Document
 
@@ -84,10 +67,3 @@ When asked to CHECK text instead of writing it, first open `references/rule-cata
 ## Limits
 
 These rules are for facts and instructions, not marketing copy or brand writing, because they delete persuasion. Say so, and offer them for the docs instead.
-
-## References
-
-- `references/rule-catalog.md`: the 53 rules of Issue 9 with software examples, for CHECK mode
-- `references/strict-vocabulary.md`: the dictionary discipline for Strict mode
-- `references/word-swaps.md`: a map from overused words to plain ones
-- `references/use-cases.md`: the mode and the pattern for error messages, runbooks, incident reports, release notes, commits, agent prompts, UI copy, and translation prep

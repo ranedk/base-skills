@@ -20,6 +20,6 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-Files under vendor/ are copied from other projects and keep their own
-licences. Each copied skill folder holds its licence file (and NOTICE where
-upstream has one); skills.json records the source and licence of each.
+Some skills in skills/ started from other projects and keep their own
+licences. Each such skill folder holds the upstream licence file and an
+ORIGIN.md naming the source; skills.json records the origin of each.
