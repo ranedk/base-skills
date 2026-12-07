@@ -137,6 +137,9 @@
       "source": "samber-go",
       "path": "skills/golang-safety",
       "upstream_name": "golang-safety"
+    },
+    "r-golang-testing": {
+      "source": "custom"
     }
   },
   "profiles": {
@@ -157,7 +160,8 @@
     "go": [
       "r-golang-error-handling",
       "r-golang-concurrency",
-      "r-golang-safety"
+      "r-golang-safety",
+      "r-golang-testing"
     ],
     "postgres": [
       "r-golang-postgres"
