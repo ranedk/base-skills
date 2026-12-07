@@ -1,11 +1,11 @@
 ---
 name: r-simple-english
-description: Write or rewrite text in plain English based on ASD-STE100 - short sentences, active voice, one word one meaning, terms defined at first use, no filler. Plain mode by default; strict STE mode when the user names STE or ASD-STE100. Use for READMEs, runbooks, error messages, release notes, incident reports and user docs, or when asked for plain English, no jargon or "de-slop".
+description: Write or rewrite documents in plain English based on ASD-STE100 - short sentences, active voice, one word one meaning, terms defined at first use, no filler. Plain mode by default; strict STE mode when the user names STE or ASD-STE100. Use for READMEs, runbooks, error messages, release notes, incident reports and user docs, or when asked for plain English, no jargon or "de-slop".
 ---
 
 # Simple English
 
-Write plain English that a smart reader outside the field understands on one read. The rules come from ASD-STE100, the controlled language of aerospace maintenance manuals. One rule set covers documents; a shorter one covers chat replies.
+Write plain English that a smart reader outside the field understands on one read. The rules come from ASD-STE100, the controlled language of aerospace maintenance manuals. The rules apply to documents only: files you write or rewrite. Chat replies keep their normal style.
 
 ## The Document
 
@@ -39,28 +39,13 @@ After (procedural, headed, numbered):
 > 1. Make sure that the host that runs sqlpipe can connect to the Postgres port. A firewall or security group usually blocks it.
 > 2. If the database is managed (RDS, Cloud SQL), make sure that the instance accepts connections from the IP of sqlpipe.
 
-## The Reply
-
-Every chat reply, in every mode, follows these rules:
-
-1. Answer in prose by default. Use a label line, a list, or a table only when the content has that shape. The shapes are separate blocks, three or more parallel items, steps in order, and a comparison across attributes. No bold. A code block is legal when the reader must copy it.
-2. The first sentence gives the answer or the result. Do not restate the question.
-3. No em-dashes. Name the relation ("because", "but", "for example") or write two sentences.
-4. Define a concept term in a few words the first time you use it: "idempotent (safe to run twice)". Do not define product names.
-5. No contractions. No openers ("Certainly", "Great question") and no closers ("I hope this helps", "Let me know").
-6. Do not shorten quoted error text, security warnings, or confirmations before a destructive action.
-
-Before: The failure stems from control-plane leader election during pod churn — nothing to worry about!
-After: The pods restarted and the queue lost its leader for a short time. It recovered without help. You do not have to do anything.
-
 ## Self-Check Before You Deliver
 
-1. Reply: search for `—` and `**`. Remove each one. For each `#` and each line that starts with `-`, make sure that the content has that shape.
-2. Document: count the words in your three longest sentences. Over 20 or 25, split. Search for `'`, `has been`, `should`, `may`, `;`, `—`, `, making`, `**`, `check`, `verify`, `config`, and any heading that covers fewer than three sentences. Fix each hit. Read each step: does it name a host, a flag, or a prior step the reader must already have? If not, add it or point to it.
+Count the words in your three longest sentences. Over 20 or 25, split. Search for `'`, `has been`, `should`, `may`, `;`, `—`, `, making`, `**`, `check`, `verify`, `config`, and any heading that covers fewer than three sentences. Fix each hit. Read each step: does it name a host, a flag, or a prior step the reader must already have? If not, add it or point to it.
 
 ## Modes
 
-Plain is the default and is all of the above. Strict applies when the user names STE, ASD-STE100, or compliance: read `references/strict-vocabulary.md` before you draft the document, and say once that no tool guarantees compliance. The reply stays Plain in every mode.
+Plain is the default and is all of the above. Strict applies when the user names STE, ASD-STE100, or compliance: read `references/strict-vocabulary.md` before you draft the document, and say once that no tool guarantees compliance.
 
 When asked to CHECK text instead of writing it, first open `references/rule-catalog.md`. Then report each violation as: rule number quoted from that file, the offending text, a compliant rewrite. Never cite a rule number from memory. When the user asked for compliance, end with one sentence: no tool can guarantee ASD-STE100 compliance, and the standard is a free download at asd-ste100.org.
 

@@ -22,9 +22,9 @@ In order: issue references in commit messages (use the tracker named in `AGENTS.
 
 Give each the diff commands and the commit list.
 
-**Standards.** Also give it `AGENTS.md`, `CONTRIBUTING.md` or other style docs, and the checklist below. Brief: "Report each place the diff breaks a documented rule (cite file and rule) and each checklist item it hits (quote the hunk). Mark documented-rule breaches as violations and checklist hits as judgement calls; a documented rule overrides the checklist. Skip anything `gofmt`, `go vet` or the project's linter enforces. Under 400 words."
+**Standards.** Also give it `AGENTS.md`, `CONTRIBUTING.md` or other style docs, and the checklist below. Brief: "Report each place the diff breaks a documented rule (cite file and rule) and each checklist item it hits (quote the hunk). Mark documented-rule breaches as violations and checklist hits as judgment calls; a documented rule overrides the checklist. Skip anything `gofmt`, `go vet` or the project's linter enforces. Under 400 words."
 
-**Spec.** Also give it the spec. Brief: "Report requirements missing or partial, behaviour not asked for, and requirements that look implemented but wrong. Quote the spec line for each. Under 400 words."
+**Spec.** Also give it the spec. Brief: "Report requirements missing or partial, behavior not asked for, and requirements that look implemented but wrong. Quote the spec line for each. Under 400 words."
 
 ### Checklist
 

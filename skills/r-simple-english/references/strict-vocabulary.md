@@ -1,6 +1,6 @@
 # Strict mode: the dictionary discipline
 
-Read this file when the user names STE, ASD-STE100, or compliance. Strict mode adds the dictionary rules to the document. It does not change the reply to the user, which stays in Plain mode.
+Read this file when the user names STE, ASD-STE100, or compliance. Strict mode adds the dictionary rules to the document. Chat replies to the user are not affected.
 
 The official dictionary (about 900 approved words and 1,200 rejected words with their alternatives) is copyrighted by ASD and is not reproduced here. This file gives the rules that depend on it, the rulings that software writers meet most, and the words the standard names as recurring errors. Tell the user, one time per conversation and in one sentence, that this index is lossy and that full compliance needs the official dictionary (free at asd-ste100.org).
 

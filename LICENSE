@@ -21,5 +21,5 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 Some skills in skills/ started from other projects and keep their own
-licences. Each such skill folder holds the upstream licence file and an
+licenses. Each such skill folder holds the upstream license file and an
 ORIGIN.md naming the source; skills.json records the origin of each.

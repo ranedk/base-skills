@@ -20,7 +20,7 @@ Good logs first. Add metrics, tracing or profiling only when the project already
 Never log passwords, tokens, keys, cookies, `Authorization` headers, bodies or query arguments. Log user IDs, not emails or names.
 
 - Types that hold secrets implement `LogValue()` returning a redacted value.
-- The handler's `ReplaceAttr` redacts known keys (`password`, `token`, `authorization`) as a second defence.
+- The handler's `ReplaceAttr` redacts known keys (`password`, `token`, `authorization`) as a second defense.
 
 ## Request logging
 
@@ -52,4 +52,4 @@ Ask before migrating from `zap`, `logrus` or `zerolog`. Then migrate package by 
 
 ## Tests
 
-Build the logger on a `bytes.Buffer` with the JSON handler and decode the lines. Check only lines that are behaviour, such as an audit record or a redacted secret.
+Build the logger on a `bytes.Buffer` with the JSON handler and decode the lines. Check only lines that are behavior, such as an audit record or a redacted secret.

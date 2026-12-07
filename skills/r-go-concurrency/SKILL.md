@@ -28,7 +28,7 @@ if err := g.Wait(); err != nil {
 | Bound the number of goroutines | `errgroup.SetLimit(n)`, or a buffered channel as a semaphore |
 | Wait for tasks that cannot fail | `sync.WaitGroup`; `wg.Go(func(){...})` in Go 1.25+ |
 | Deduplicate concurrent calls for the same key | `x/sync/singleflight` |
-| One-time lazy initialisation | `sync.OnceValue` / `sync.OnceValues` (Go 1.21+) |
+| One-time lazy initialization | `sync.OnceValue` / `sync.OnceValues` (Go 1.21+) |
 
 With a plain `WaitGroup` before Go 1.25, call `wg.Add` before `go`, never inside the goroutine.
 

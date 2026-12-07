@@ -25,7 +25,7 @@ var secretKeys = map[string]bool{
 	"api_key": true, "secret": true, "cookie": true,
 }
 
-// redact is a second line of defence: it hides values of known secret keys.
+// redact is a second line of defense: it hides values of known secret keys.
 func redact(_ []string, a slog.Attr) slog.Attr {
 	if secretKeys[strings.ToLower(a.Key)] {
 		return slog.String(a.Key, "[REDACTED]")

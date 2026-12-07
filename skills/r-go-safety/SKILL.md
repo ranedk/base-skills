@@ -9,7 +9,7 @@ Mistakes that compile, pass a quick test, and fail later. Attacks are covered by
 
 ## Nil
 
-- **Writing to a nil map panics.** Initialise maps in the constructor, or lazily in the method that writes. Reading a nil map is safe.
+- **Writing to a nil map panics.** Initialize maps in the constructor, or lazily in the method that writes. Reading a nil map is safe.
 - **A typed nil in an interface is not nil.** Returning a nil `*T` as an `error` or other interface gives a non-nil value. Return a literal `nil`.
 - **A nil channel blocks forever** on send and receive.
 - **Type assertions:** use `v, ok := x.(T)`. A bare `x.(T)` panics on mismatch.
@@ -34,10 +34,10 @@ Mistakes that compile, pass a quick test, and fail later. Attacks are covered by
 - **`defer` runs when the function returns, not at the end of a loop iteration.** Move the loop body into a function so each file or row set closes on time.
 - Check the error from `Close` on files you wrote to; it can report a failed write.
 
-## Zero values and initialisation
+## Zero values and initialization
 
 - Design types so the zero value is usable (`sync.Mutex`, `bytes.Buffer`), or provide a constructor and make the zero value impossible to use by mistake.
-- Lazy initialisation that may fail: `sync.OnceValues`, which keeps the error.
+- Lazy initialization that may fail: `sync.OnceValues`, which keeps the error.
 
 ```go
 type Store struct {

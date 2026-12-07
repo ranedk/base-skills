@@ -24,11 +24,11 @@ For flaky bugs, raise the reproduction rate: `go test -run TestX -count=500 -rac
 
 If no loop is possible, stop and say what you tried. Ask for access to an environment that reproduces it, a redacted log or dump, or permission to add temporary logging.
 
-## 2. Reproduce and minimise
+## 2. Reproduce and minimize
 
 Confirm the loop shows the symptom the user described, not a nearby one. Then cut inputs, data and steps one at a time until every remaining part is needed for it to go red.
 
-## 3. Hypothesise
+## 3. Hypothesize
 
 Write 3-5 ranked hypotheses, each with a prediction: "If X is the cause, changing Y makes it disappear." Show the list to the user before testing; they may know which to rule out. Do not wait if they are away.
 
@@ -46,7 +46,7 @@ Each probe tests one prediction; change one thing at a time.
 
 ## 5. Fix with a regression test
 
-Turn the minimised repro into a test at a seam where the real bug pattern occurs. Watch it fail, fix, watch it pass, then rerun the original loop. If no such seam exists, say so: the design is preventing the bug from being locked down.
+Turn the minimized repro into a test at a seam where the real bug pattern occurs. Watch it fail, fix, watch it pass, then rerun the original loop. If no such seam exists, say so: the design is preventing the bug from being locked down.
 
 ## 6. Clean up
 

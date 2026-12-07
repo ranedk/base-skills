@@ -7,11 +7,11 @@ description: Design Go packages, interfaces and HTTP APIs - deep modules, where 
 
 ## Deep modules
 
-A **module** (function, type or package) is **deep** when a lot of behaviour sits behind a small interface, and **shallow** when the interface is nearly as complex as what it hides. Aim for deep. The **interface** is everything a caller must know: signature, invariants, errors, ordering, cost.
+A **module** (function, type or package) is **deep** when a lot of behavior sits behind a small interface, and **shallow** when the interface is nearly as complex as what it hides. Aim for deep. The **interface** is everything a caller must know: signature, invariants, errors, ordering, cost.
 
 - **Deletion test:** if deleting a module makes complexity reappear in its callers, it earns its keep. If complexity vanishes, it was a pass-through; inline it.
 - **The interface is the test surface.** If a test must reach past it, the module has the wrong shape.
-- **A seam is where behaviour can be swapped.** One implementation means no seam is needed. Two (production and a test fake for an external service) means a real one.
+- **A seam is where behavior can be swapped.** One implementation means no seam is needed. Two (production and a test fake for an external service) means a real one.
 
 To compare alternative designs for a module, see [DESIGN-IT-TWICE.md](DESIGN-IT-TWICE.md).
 
@@ -53,13 +53,13 @@ Map domain errors (`ErrNotFound`, `*ValidationError`) to statuses in one functio
 
 **Validate at the edge.** Limit the body with `http.MaxBytesReader`, decode, then validate into a domain type. Code behind the handler trusts it. Responses from third-party APIs are input too: validate them before use.
 
-**Change by adding.** New optional fields and new endpoints. Never rename, remove or change the type of a field clients use; every observable behaviour, including error codes and ordering, becomes part of the contract.
+**Change by adding.** New optional fields and new endpoints. Never rename, remove or change the type of a field clients use; every observable behavior, including error codes and ordering, becomes part of the contract.
 
 **Lists** use cursor pagination backed by keyset queries: `?limit=50&cursor=<opaque>`, response `{"data": [...], "next_cursor": "..."}`. No page numbers or total counts unless asked; `COUNT(*)` is slow on large tables.
 
 **PATCH** decodes into a struct with pointer fields; `nil` means "not sent". Use a separate type when a field must be settable to `null`.
 
-**JSON field names:** follow the project's existing convention.
+**JSON field names** are `snake_case` (`created_at`, `next_cursor`), set with `json` struct tags on every exported field.
 
 ## Idempotency keys
 

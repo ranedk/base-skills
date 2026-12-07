@@ -33,7 +33,7 @@ Offer an ADR only when the decision is hard to reverse, surprising without conte
 
 - Every exported name in a package other than `main` gets a doc comment that starts with the name: `// ParseAmount converts "12.34" into cents.`
 - A package comment in `doc.go` when the package needs more than one sentence.
-- Say what a caller cannot see from the signature: units, nil and zero behaviour, which errors it returns (`ErrNotFound`), whether it is safe for concurrent use.
+- Say what a caller cannot see from the signature: units, nil and zero behavior, which errors it returns (`ErrNotFound`), whether it is safe for concurrent use.
 - Inside functions, comment why, not what: a constraint, a workaround with its reason, a known trap. No commented-out code; no `TODO` for something you can do now.
 - HTTP APIs: if the project has an OpenAPI file, update it in the same change as the handler.
 
@@ -43,4 +43,4 @@ What the project does in one paragraph, how to run it locally (including the dat
 
 ## Stale docs
 
-When a doc may not match the code, check the code, not the doc's confidence. `git log -1 --format=%cs -- <path>` on the doc and the code it describes shows which changed last; a shallow clone cannot answer this, so say "can't tell". Fix the doc in the same change as the code whenever you change behaviour it describes.
+When a doc may not match the code, check the code, not the doc's confidence. `git log -1 --format=%cs -- <path>` on the doc and the code it describes shows which changed last; a shallow clone cannot answer this, so say "can't tell". Fix the doc in the same change as the code whenever you change behavior it describes.

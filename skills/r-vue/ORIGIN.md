@@ -1,5 +1,5 @@
 # Origin
 
 - Source: https://github.com/vuejs-ai/skills/tree/198f0cd8f7f9c0a3d9b566ccc16de6677519ee78/skills/vue-best-practices
-- Licence: MIT (see `LICENSE`)
+- License: MIT (see `LICENSE`)
 - Changes: renamed to `r-vue` and shortened. Later edits are recorded in this repo's git history.

@@ -32,9 +32,9 @@ The brief's own words always win, including when it asks for one of these.
 
 ## Process
 
-1. **Plan.** A compact token system: 4-6 named hex colours, typefaces and their roles, a layout concept with ASCII wireframes and alignment, and the principles that make this page unique.
+1. **Plan.** A compact token system: 4-6 named hex colors, typefaces and their roles, a layout concept with ASCII wireframes and alignment, and the principles that make this page unique.
 2. **Review the plan against the brief.** Any part you would produce for any similar page gets revised; say what changed and why.
-3. **Build.** Watch CSS specificity: type and element selectors cancelling each other's spacing is a common bug.
+3. **Build.** Watch CSS specificity: type and element selectors canceling each other's spacing is a common bug.
 4. **Critique.** Take screenshots if possible. Spend boldness in one place, keep the rest quiet, and remove one accessory before finishing. The quality floor, unannounced: responsive to mobile, visible keyboard focus, reduced motion respected, accessible contrast.
 
 ## Words in the interface

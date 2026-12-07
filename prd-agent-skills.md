@@ -4,7 +4,7 @@ Dec 7, 2026 · @Dev
 
 ## Summary
 
-`agent-skills` is one private git repo that holds every skill used across projects. A small script links the right set into each project for both Claude Code and Codex. The skills target one stack: Go services on PostgreSQL, Supabase or SQLite, with an optional Vue or Nuxt frontend. Version 1 has 18 skills, all named with the prefix `r-`. The repo is under the MIT licence; skills that came from other projects keep their licence files.
+`agent-skills` is one private git repo that holds every skill used across projects. A small script links the right set into each project for both Claude Code and Codex. The skills target one stack: Go services on PostgreSQL, Supabase or SQLite, with an optional Vue or Nuxt frontend. Version 1 has 18 skills, all named with the prefix `r-`. The repo is under the MIT license; skills that came from other projects keep their license files.
 
 ### Problem
 
@@ -15,7 +15,7 @@ Dec 7, 2026 · @Dev
 
 ### Goals
 
-1. **One source of truth.** Every skill in use lives in this repo, with its origin and licence recorded.
+1. **One source of truth.** Every skill in use lives in this repo, with its origin and license recorded.
 2. **Specific to the stack.** Every example and rule is for Go, Postgres, SQLite or Vue. Nothing generic that the agent already knows.
 3. **Small context cost.** Short skills, and a project loads only the profiles for its stack.
 4. **Same skills in both agents.** Claude Code and Codex read the same files.
@@ -57,7 +57,7 @@ agent-skills/
 │   │   └── SKILL.md
 │   ├── r-go-errors/
 │   │   ├── SKILL.md
-│   │   ├── LICENSE        # upstream licence, kept
+│   │   ├── LICENSE        # upstream license, kept
 │   │   └── ORIGIN.md      # upstream URL at a fixed commit
 │   └── ...
 ├── templates/
@@ -95,7 +95,7 @@ Every project is a Go project, so `core` holds the Go skills used in every task 
 | `r-create-prd` | A lean PRD: segments, value propositions, solution, release |
 | `r-grilling` | Rounds of numbered questions with recommended answers until a plan is settled. Started with `/r-grilling` or a "grill me" request. |
 | `r-docs` | Glossary, ADRs, Go doc comments, READMEs and stale docs. Documentation describes the latest state only. |
-| `r-simple-english` | Plain English based on ASD-STE100, with a strict mode |
+| `r-simple-english` | Plain English for documents, based on ASD-STE100, with a strict mode. Chat replies are not affected. |
 | `r-go-design` | Deep modules, Go package layout, where interfaces go, HTTP API shape, idempotency keys |
 | `r-go-errors` | Wrapping, matching, sentinel and custom errors, log-or-return, panics |
 | `r-go-testing` | What to test after the code works, one defect per failing test, Go test mechanics |
@@ -129,6 +129,8 @@ Every project is a Go project, so `core` holds the Go skills used in every task 
 | Pagination | Keyset in SQL, cursor in the API; no `OFFSET` or page numbers | database skills, `r-go-design` |
 | Docs and ADRs | Latest state only. A changed decision gets a new ADR and the old one is deleted. | `r-docs` |
 | Migrations | Never written by hand; see Database rules | database skills |
+| JSON field names | `snake_case` | `r-go-design` |
+| Spelling | American, in skills and in the documents they produce | `r-simple-english` |
 
 ### Database rules
 
@@ -151,9 +153,9 @@ Every project is a Go project, so `core` holds the Go skills used in every task 
 
 ### Origins
 
-Skills that started from another project keep its licence file and have an `ORIGIN.md` with the source URL at a fixed commit. They are edited freely here; upstream changes are not pulled in automatically.
+Skills that started from another project keep its license file and have an `ORIGIN.md` with the source URL at a fixed commit. They are edited freely here; upstream changes are not pulled in automatically.
 
-| Source | Commit | Licence | Used in |
+| Source | Commit | License | Used in |
 | --- | --- | --- | --- |
 | [phuryn/pm-skills](https://github.com/phuryn/pm-skills) | `9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef` | MIT | `r-create-prd` |
 | [mattpocock/skills](https://github.com/mattpocock/skills) | `3e16bfae7f8810fc16e49adce5e7fe0773c79762` | MIT | `r-grilling`, `r-docs`, `r-go-design`, `r-go-debugging`, `r-go-review` |
@@ -207,7 +209,7 @@ The tool is one Bash script, `bin/skills`, that depends only on `git` and `jq`. 
 }
 ```
 
-`origin` is a list when a skill merges several sources. A skill whose licence differs from its source's has its own `license`.
+`origin` is a list when a skill merges several sources. A skill whose license differs from its source's has its own `license`.
 
 ### Commands
 
@@ -218,7 +220,7 @@ The tool is one Bash script, `bin/skills`, that depends only on `git` and `jq`. 
 | `skills list` | Shows linked skills, their scope, and total description size |
 | `skills check` | Runs the checks below and exits non-zero on failure |
 
-### Behaviour rules
+### Behavior rules
 
 1. `link` gives the same result however many times it runs.
 2. `link` and `unlink` never overwrite or delete a file, folder or link they did not create. On a clash, they stop, name the path and change nothing.
@@ -231,7 +233,7 @@ The tool is one Bash script, `bin/skills`, that depends only on `git` and `jq`. 
 | Each skill has a `SKILL.md` with `name` and `description` that parse as YAML | Fail if missing |
 | Folder name matches `name`, and both start with `r-` | Fail if different |
 | Every skill is in at least one profile, and every profile entry exists | Fail if not |
-| A skill with an `origin` has `ORIGIN.md` and a licence file | Fail if missing |
+| A skill with an `origin` has `ORIGIN.md` and a license file | Fail if missing |
 | A skill mentions an `r-` skill that does not exist | Fail |
 | A link to a file inside the skill points to a file that exists | Fail if missing |
 | `core` plus any one project's profiles stays under 12,000 description characters | Warn if over |
@@ -267,11 +269,11 @@ These rules guide the agent but do not force it. A rule that must never be broke
 
 ## Build order
 
-Done: all 18 skills are in `skills/`, with `skills.json`.
+Done: all 18 skills are in `skills/`, with `skills.json` and `README.md`.
 
 Each remaining step leaves the repo usable.
 
-1. **Set up the repo.** Add `README.md`, `AGENTS.md` and `CLAUDE.md`. Move this PRD to `docs/PRD.md`.
+1. **Set up the repo.** Add `AGENTS.md` and `CLAUDE.md`. Move this PRD to `docs/PRD.md`.
 2. **Check.** Build `check` and run it in CI.
 3. **Link them.** Build `link`, `unlink` and `list`, and test both agents.
 4. **Write `templates/AGENTS.md`.**
@@ -286,7 +288,7 @@ Version 1 is done when all of these pass:
 - [ ] Running `link` twice changes nothing the second time, and `git status` in the project stays clean.
 - [ ] `link` stops without changes when a real folder with the same name already exists.
 - [ ] `unlink go` removes the 3 `go` skills and leaves every other skill in place.
-- [ ] `check` fails when a licence is removed or a skill names an `r-` skill that does not exist.
+- [ ] `check` fails when a license is removed or a skill names an `r-` skill that does not exist.
 - [ ] Asked to add a SQLite write path in Go, each agent picks `r-go-sqlite` unprompted in at least 4 of 5 fresh sessions.
 - [ ] The script tests pass on macOS and Linux.
 

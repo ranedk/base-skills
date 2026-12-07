@@ -14,7 +14,7 @@ Report only what you are confident an attacker can exploit. Review the files or 
 3. **Rate confidence.**
    - **High:** vulnerable pattern with confirmed attacker input. Report it.
    - **Medium:** vulnerable pattern, input source unclear. Report as "needs verification".
-   - **Low:** theoretical or defence-in-depth. Do not report.
+   - **Low:** theoretical or defense-in-depth. Do not report.
 
 Do not flag test files, dead code, values from config, or code that is only reachable by already-trusted admins (note the requirement instead).
 

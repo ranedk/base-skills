@@ -11,7 +11,7 @@ Database tests follow `r-go-postgres` or `r-go-sqlite`.
 
 ## 1. Choose what to test
 
-List the behaviours the change adds or alters at the public API: inputs, results, returned errors, state left behind. Test in this order of risk:
+List the behaviors the change adds or alters at the public API: inputs, results, returned errors, state left behind. Test in this order of risk:
 
 1. Loss or corruption of data, money or access
 2. Branching, parsing, calculation, state changes, concurrency
@@ -25,8 +25,8 @@ Before writing, state the list: one line per test, saying what it catches. For a
 
 ## 2. One defect, one failing test
 
-- **Check before you add.** If a test already covers the behaviour, extend it or its table.
-- **One behaviour per test.** Do not re-check in one test what another proves.
+- **Check before you add.** If a test already covers the behavior, extend it or its table.
+- **One behavior per test.** Do not re-check in one test what another proves.
 - **Table rows differ in kind:** empty, normal, at the limit, invalid. Two rows on the same path are one too many.
 - **Setup fails once:** `t.Fatalf("setup: open db: %v", err)`, not 20 failed assertions.
 - **Layers do not repeat.** A unit test proves the calculation; the integration test proves the wiring with one case.
@@ -35,7 +35,7 @@ Before writing, state the list: one line per test, saying what it catches. For a
 
 - Use `package foo_test` so tests use the public API. Use `package foo` only when a test needs unexported code.
 - One test file per source file (`order.go` → `order_test.go`), tests in the same order as the code.
-- Name the behaviour: `TestCheckout_RejectsExpiredCard`, and subtests `t.Run("rejects expired card", ...)`.
+- Name the behavior: `TestCheckout_RejectsExpiredCard`, and subtests `t.Run("rejects expired card", ...)`.
 - Expected values are literals from the spec or a worked example: `want := 1500`, never `want := a * b`.
 - Failure message: `ParseAmount(%q) = %d, want %d`. `t.Fatalf` when the test cannot go on, `t.Errorf` otherwise.
 - Mark helpers with `t.Helper()`. Use `t.Cleanup`, `t.TempDir()`, `t.Setenv` and `t.Context()`.
@@ -73,7 +73,7 @@ Use a table only when the cases share setup and checks. With `testify`, create `
 
 - Do not mock your own packages. Test through real implementations.
 - For an external service (payments, email, a third-party API), define a small interface where it is used and write a hand-made fake that records what it got and returns set values. For HTTP clients, prefer `httptest.NewServer`.
-- Check the outcome, not that a fake was called, unless sending the call is the behaviour.
+- Check the outcome, not that a fake was called, unless sending the call is the behavior.
 - Inject the clock, randomness and ID generators.
 - Before a test uses a real database, ask the user which one: an existing test database, a container, or a temporary SQLite file.
 
@@ -97,7 +97,7 @@ func TestRetryGivesUpAfterTimeout(t *testing.T) {
 
 ## 6. Other kinds of test
 
-- **HTTP handlers:** `httptest.NewRecorder` and `httptest.NewRequestWithContext`. Serve through the router when routing or middleware is part of the behaviour.
+- **HTTP handlers:** `httptest.NewRecorder` and `httptest.NewRequestWithContext`. Serve through the router when routing or middleware is part of the behavior.
 - **Fuzzing:** for parsers and untrusted input. Check properties (no panic, round trip). Commit inputs it finds in `testdata/fuzz/`.
 - **Examples:** `ExampleXxx` with `// Output:` for public APIs that callers copy.
 - **Benchmarks:** only to answer a performance question. `b.Loop()`, compared with `benchstat`.
@@ -105,11 +105,11 @@ func TestRetryGivesUpAfterTimeout(t *testing.T) {
 ## 7. Prove each test can fail
 
 - **Bug fix:** run the test without the fix and see it fail, then with it.
-- **New behaviour:** break the code for a moment (flip a condition, return early). Exactly this test must fail, with a clear message. Restore the code.
+- **New behavior:** break the code for a moment (flip a condition, return early). Exactly this test must fail, with a clear message. Restore the code.
 
 ## 8. Remove tests that add no signal
 
-When you touch a test file, delete or merge tests that duplicate another's reason to fail, pass by construction, break on refactors that keep behaviour, or are flaky. A flaky test is a bug: reproduce with `go test -run TestName -count=200 -race -shuffle=on`, then fix the cause. Never add retries or longer sleeps.
+When you touch a test file, delete or merge tests that duplicate another's reason to fail, pass by construction, break on refactors that keep behavior, or are flaky. A flaky test is a bug: reproduce with `go test -run TestName -count=200 -race -shuffle=on`, then fix the cause. Never add retries or longer sleeps.
 
 ## Report
 
