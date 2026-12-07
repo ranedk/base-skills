@@ -132,6 +132,11 @@
       "source": "samber-go",
       "path": "skills/golang-concurrency",
       "upstream_name": "golang-concurrency"
+    },
+    "r-golang-safety": {
+      "source": "samber-go",
+      "path": "skills/golang-safety",
+      "upstream_name": "golang-safety"
     }
   },
   "profiles": {
@@ -151,7 +156,8 @@
     ],
     "go": [
       "r-golang-error-handling",
-      "r-golang-concurrency"
+      "r-golang-concurrency",
+      "r-golang-safety"
     ],
     "postgres": [
       "r-golang-postgres"
