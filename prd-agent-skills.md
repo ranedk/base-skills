@@ -4,7 +4,7 @@ Dec 7, 2026 · @Dev
 
 ## Summary
 
-Build one private git repo, `agent-skills`, that holds every skill used across projects. A small script links the right set into each project for both Claude Code and Codex. Version 1 ships 22 skills: 17 copied from public repos at fixed commits, and five written in-house: `r-writing-tests`, `r-golang-testing`, `r-golang-observability`, `r-golang-postgres` and `r-golang-sqlite`. Every skill this repo adds is named with the prefix `r-`. The repo is under the MIT licence; copied skills keep their own licences.
+`agent-skills` is one private git repo that holds every skill used across projects. A small script links the right set into each project for both Claude Code and Codex. Version 1 has 22 skills: 17 copied from public repos at fixed commits, and 5 written here. Every skill is named with the prefix `r-`. The repo is under the MIT licence; copied skills keep their own licences.
 
 ### Problem
 
@@ -12,7 +12,7 @@ Build one private git repo, `agent-skills`, that holds every skill used across p
 - Installing whole packs fills the context window. The Go pack alone has 46 skills.
 - Packs overlap. Three popular ones each ship their own TDD, planning and review skills.
 - Upstream changes arrive without review, and some skills include scripts that run on the machine.
-- No well-maintained public skill covers SQLite with Go.
+- Public skills often conflict with how these projects work: mocked databases, AI-written migrations, coverage-driven tests.
 
 ### Goals
 
@@ -49,7 +49,7 @@ The first `link` makes the core skills available in every project. The second ad
 ```text
 agent-skills/
 ├── README.md
-├── LICENSE              # MIT, for this repo's own work
+├── LICENSE                # MIT, for this repo's own work
 ├── AGENTS.md              # rules for working on this repo
 ├── CLAUDE.md              # one line: @AGENTS.md
 ├── skills.json            # manifest: sources, commits, profiles
@@ -65,11 +65,7 @@ agent-skills/
 │   ├── r-golang-testing/
 │   ├── r-golang-observability/
 │   ├── r-golang-postgres/
-│   │   ├── SKILL.md
-│   │   └── references/    # pgx.md, timescale.md
 │   └── r-golang-sqlite/
-│       ├── SKILL.md
-│       └── references/    # drivers.md
 ├── templates/
 │   └── AGENTS.md          # starter routing rules for a project
 ├── tests/
@@ -84,48 +80,44 @@ agent-skills/
 | All projects (`--global`) | `~/.claude/skills/<name>` | `~/.agents/skills/<name>` |
 | One project | `.claude/skills/<name>` | `.agents/skills/<name>` |
 
-Here `<name>` is the prefixed name, such as `r-golang-testing`. Links are symlinks by default, so one edit in `agent-skills` reaches every project. The `--copy` option writes real files instead, for repos shared with teammates or CI.
+Links are symlinks by default, so one edit in `agent-skills` reaches every project. The `--copy` option writes real files instead, for repos shared with teammates or CI.
 
-## Base skills
+## Skills
 
-Skills are grouped into six profiles. `core` goes on globally; each project adds the profiles for its stack. The table gives upstream names; each is installed with the `r-` prefix (see Naming).
+`core` goes on globally; each project adds the profiles for its stack.
 
-| Profile | Skills | Count | Description size (characters) |
-| --- | --- | --- | --- |
-| `core` | `create-prd`, `grill-me`, `grilling`, `codebase-design`, `domain-modeling`, `api-and-interface-design`, `writing-tests` (custom), `diagnosing-bugs`, `code-review`, `security-review`, `documentation-and-adrs`, `simple-english` | 12 | 3,797 |
-| `go` | `golang-error-handling`, `golang-concurrency`, `golang-safety`, `golang-testing` (custom), `golang-observability` (custom) | 5 | 2,881 |
-| `postgres` | `golang-postgres` (custom) | 1 | 367 |
-| `sqlite` | `golang-sqlite` (custom) | 1 | 352 |
-| `design` | `frontend-design` | 1 | 204 |
-| `vue` | `vue-best-practices`, `nuxt` | 2 | 483 |
+| Profile | Skills | Description size (characters) |
+| --- | --- | --- |
+| `core` | `r-create-prd`, `r-grilling`, `r-grill-me`, `r-codebase-design`, `r-domain-modeling`, `r-api-and-interface-design`, `r-writing-tests`*, `r-diagnosing-bugs`, `r-code-review`, `r-security-review`, `r-documentation-and-adrs`, `r-simple-english` | 3,797 |
+| `go` | `r-golang-error-handling`, `r-golang-concurrency`, `r-golang-safety`, `r-golang-testing`*, `r-golang-observability`* | 2,881 |
+| `postgres` | `r-golang-postgres`* | 367 |
+| `sqlite` | `r-golang-sqlite`* | 352 |
+| `design` | `r-frontend-design` | 204 |
+| `vue` | `r-vue-best-practices`, `r-nuxt` | 483 |
 
-`tdd` from `mattpocock/skills` was reviewed and replaced by the custom `r-writing-tests`: tests are written after the implementation, chosen by risk, and each one has a single reason to fail. Coverage and test count are not goals.
+\* Written here. The rest are copied from upstream.
 
-Descriptions matter because agents load them at the start of a session. At about four characters a token, `core` + `go` + `postgres` costs roughly 1,800 tokens.
+Agents load every description at the start of a session. At about four characters a token, `core` + `go` + `postgres` costs about 1,800 tokens.
 
-`golang-observability` covers logging with `slog`, plus metrics, tracing and profiling when a project uses them. `simple-english` covers ASD-STE100: plain mode is the default, and strict mode runs when asked for.
+### Sources
 
-### Sources and starting commits
-
-These commits were the latest on 7 December 2026.
-
-| Source | Path to skills | Commit | Licence |
-| --- | --- | --- | --- |
-| [phuryn/pm-skills](https://github.com/phuryn/pm-skills) | `pm-execution/skills/` | `9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef` | MIT |
-| [mattpocock/skills](https://github.com/mattpocock/skills) | `skills/engineering/`, `skills/productivity/` | `3e16bfae7f8810fc16e49adce5e7fe0773c79762` | MIT |
-| [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) | `skills/` | `57d90c8b288b6d87787e6451f24af6e095ef4488` | MIT |
-| [getsentry/skills](https://github.com/getsentry/skills) | `skills/` | `a582c51ee29d0f35e6ac321340796f77d43da733` | Apache 2.0; `security-review` references are CC BY-SA 4.0 (from OWASP) |
-| [AminBlg/SimpleEnglish](https://github.com/AminBlg/SimpleEnglish) | `skills/` | `300432a9e4c473229a7049ab61b8ca2522d9214c` | MIT |
-| [samber/cc-skills-golang](https://github.com/samber/cc-skills-golang) | `skills/` | `545e9d9aaf00df6a5ac8ff6c7bb3f977a6621bbf` | MIT |
-| [anthropics/skills](https://github.com/anthropics/skills) | `skills/` | `c82f95bc9d46711013adb11f692bcd915f559ce0` | Apache 2.0 (`frontend-design`) |
-| [vuejs-ai/skills](https://github.com/vuejs-ai/skills) | `skills/` | `198f0cd8f7f9c0a3d9b566ccc16de6677519ee78` | MIT |
-| [antfu/skills](https://github.com/antfu/skills) | `skills/` | `891e3274dce6202665d6ad8bf5c5e629c102f31f` | MIT |
+| Source | Commit | Licence |
+| --- | --- | --- |
+| [phuryn/pm-skills](https://github.com/phuryn/pm-skills) | `9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef` | MIT |
+| [mattpocock/skills](https://github.com/mattpocock/skills) | `3e16bfae7f8810fc16e49adce5e7fe0773c79762` | MIT |
+| [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) | `57d90c8b288b6d87787e6451f24af6e095ef4488` | MIT |
+| [getsentry/skills](https://github.com/getsentry/skills) | `a582c51ee29d0f35e6ac321340796f77d43da733` | Apache 2.0; `security-review` references are CC BY-SA 4.0 (from OWASP) |
+| [AminBlg/SimpleEnglish](https://github.com/AminBlg/SimpleEnglish) | `300432a9e4c473229a7049ab61b8ca2522d9214c` | MIT |
+| [samber/cc-skills-golang](https://github.com/samber/cc-skills-golang) | `545e9d9aaf00df6a5ac8ff6c7bb3f977a6621bbf` | MIT |
+| [anthropics/skills](https://github.com/anthropics/skills) | `c82f95bc9d46711013adb11f692bcd915f559ce0` | Apache 2.0 (per skill) |
+| [vuejs-ai/skills](https://github.com/vuejs-ai/skills) | `198f0cd8f7f9c0a3d9b566ccc16de6677519ee78` | MIT |
+| [antfu/skills](https://github.com/antfu/skills) | `891e3274dce6202665d6ad8bf5c5e629c102f31f` | MIT |
 
 ### Naming
 
-Every skill this repo adds is named `r-<name>`: `r-code-review`, `r-golang-testing`, `r-golang-sqlite`. This keeps them apart from built-in and plugin skills with the same name, such as Claude Code's own `code-review` and `security-review`.
+Every skill is named `r-<name>`, so it never clashes with a built-in or plugin skill of the same name, such as Claude Code's own `code-review` and `security-review`.
 
-Both agents take the skill's name from the `name:` field in `SKILL.md`, so renaming the folder is not enough. `sync` applies one fixed rewrite to each copied skill, and nothing else:
+Both agents take the name from the `name:` field in `SKILL.md`, so `sync` applies one fixed rewrite to each copied skill:
 
 1. The folder becomes `vendor/r-<name>/`.
 2. The `name:` line becomes `name: r-<name>`.
@@ -133,23 +125,29 @@ Both agents take the skill's name from the `name:` field in `SKILL.md`, so renam
 
 The manifest key is the prefixed name, and `upstream_name` keeps the original.
 
-### Dependencies and exclusions
+### How skills work together
 
-- **`grill-me` needs `grilling`.** It only calls that skill, so both are in `core`. `grill-me` can only be started by the user (`/r-grill-me`).
-- **`code-review` and `security-review` clash with Claude Code built-ins.** The `r-` prefix solves this.
-- **`domain-modeling` owns ADRs and `GLOSSARY.md`.** `documentation-and-adrs` also has ADR rules (another folder and template, and it keeps old ADRs). The project `AGENTS.md` routes ADRs to `r-domain-modeling`.
-- **`golang-database` is replaced by two custom skills.** It forbade schema work and SQL features such as triggers and row-level security, required mocks in database tests, and covered MySQL. `r-golang-postgres` and `r-golang-sqlite` keep its good rules and follow the database rules below.
-- **`golang-testing` is replaced by a custom skill.** It mocked the database with `testify/mock`, scaffolded a test per function with `gotests`, and used a separate schema and `time.Sleep` in integration tests. `r-golang-testing` keeps its Go mechanics and leaves what to test to `r-writing-tests`.
-- **`golang-observability` is replaced by a custom skill.** Its definition of done required metrics, spans, dashboards and product-analytics events for every feature, it promoted the author's `slog` handler libraries, and its `otelslog` example drops all log output when no OpenTelemetry log pipeline is set up. `r-golang-observability` starts with `slog` and adds Prometheus, OpenTelemetry or pprof only when the project uses them or the user asks.
-- **`supabase-postgres-best-practices` is left out.** Almost all of it is general Postgres advice that `r-golang-postgres` already covers, and it asks to be loaded before writing migrations. Its Supabase-specific advice on row-level security is in `r-golang-postgres/references/pgx.md`.
-- **`postgres-database-migration` (timescale/pg-aiguide) is left out.** It writes migrations, which the database rules forbid. TimescaleDB practices are in `r-golang-postgres/references/timescale.md` instead.
-- **`code-review` expects an issue tracker.** Upstream sets this up with `/setup-matt-pocock-skills`, which is not included. The project `AGENTS.md` names the tracker instead.
-- **`nuxt` describes Nuxt 5.** Some projects use Nuxt 4, so the project `AGENTS.md` states the version.
-- **Svelte is left out.** The `svelte` profile was dropped; add it back later if a project needs it.
-- **`golang-how-to` is left out.** It routes to the full Go pack, most of which is not installed here. `AGENTS.md` does the routing.
-- **Impeccable is not copied.** It includes an engine binary and an optional hook, so install it per frontend project with `npx impeccable install`.
+- **`r-grill-me` requires `r-grilling`.** It only calls that skill. Only the user can start it (`/r-grill-me`).
+- **`r-domain-modeling` owns ADRs and `GLOSSARY.md`.** `r-documentation-and-adrs` has a second set of ADR rules, so the project `AGENTS.md` routes ADRs to `r-domain-modeling`.
+- **What to test comes from `r-writing-tests`.** `r-golang-testing` covers Go mechanics only, and the database skills cover database tests.
+- **`r-code-review` needs an issue tracker.** The project `AGENTS.md` names it.
+- **`r-nuxt` describes Nuxt 5.** The project `AGENTS.md` states the Nuxt version, because some projects use Nuxt 4.
+- **Copied Go skills pre-approve tools.** Their `allowed-tools` lines include `Bash(git:*)`. Custom skills have no `allowed-tools` line.
 
-### Added after version 1
+### Upstream skills not used
+
+These conflict with the rules of this repo. Do not add them without resolving the conflict.
+
+| Skill | Reason |
+| --- | --- |
+| `tdd` (mattpocock) | Test-first, with a confirmation step before every test. Replaced by `r-writing-tests`. |
+| `golang-database`, `golang-testing`, `golang-observability` (samber) | Mock the database, forbid schema work and common SQL features, scaffold a test per function, or require metrics, traces and analytics for every feature. Replaced by the custom Go skills. |
+| `supabase-postgres-best-practices` | General Postgres advice that `r-golang-postgres` covers, and it asks to be loaded before writing migrations. |
+| `postgres-database-migration` (timescale) | Writes migrations. |
+| `golang-how-to` (samber) | Routes to the full Go pack, most of which is not installed. |
+| Impeccable | Ships an engine binary and a hook. Install it per frontend project with `npx impeccable install` instead. |
+
+### Later
 
 - `playwright-best-practices`, once a project has a UI to test
 - `workers-best-practices` and `wrangler`, for Cloudflare projects
@@ -195,13 +193,13 @@ The tool is one Bash script, `bin/skills`, that depends only on `git` and `jq`. 
 }
 ```
 
-This sample is shortened. The real file holds every source, skill and profile listed above. A skill whose licence differs from its source's lists its own `license` and `license_files`, where `license_files` maps each local file name to its upstream path.
+A source's `license_files` lists files copied from the repo root into each of its skills. A skill whose licence differs from its source's has its own `license`, and `license_files` as a map from local file name to upstream path.
 
 ### Commands
 
 | Command | What it does |
 | --- | --- |
-| `skills sync` | Fetches each source at its fixed commit and rebuilds `vendor/`, including licence files, and applies the `r-` rewrite |
+| `skills sync` | Fetches each source at its fixed commit, rebuilds `vendor/` with licence files, and applies the `r-` rewrite |
 | `skills link <profile>... [--global] [--copy]` | Adds the profiles to this project, or to all projects |
 | `skills unlink <profile>... [--global]` | Removes only what `link` created, except skills another linked profile still needs |
 | `skills list` | Shows linked skills, their scope, and total description size |
@@ -233,50 +231,53 @@ This sample is shortened. The real file holds every source, skill and profile li
 | A skill mentions another skill that is not installed | Warn |
 | A skill contains a script or binary | List it for review |
 
-The 12,000-character limit is a starting value, about 3,000 tokens. Codex caps its starting skill list at [2% of the context window, or 8,000 characters when the window is unknown](https://learn.chatgpt.com/docs/build-skills), and shortens descriptions beyond that.
+12,000 characters is about 3,000 tokens. Codex caps its starting skill list at [2% of the context window, or 8,000 characters when the window is unknown](https://learn.chatgpt.com/docs/build-skills), and shortens descriptions beyond that.
 
 ## Custom skills
 
 | Skill | Profile | What it does |
 | --- | --- | --- |
-| `r-writing-tests` | `core` | Writes a small set of tests after the code works, chosen by risk, each with one reason to fail |
-| `r-golang-observability` | `go` | `slog` setup, request logging, no personal data in logs, and Prometheus, OpenTelemetry and pprof only when wanted |
+| `r-writing-tests` | `core` | Writes a small set of tests after the code works, chosen by risk, each with one reason to fail. Coverage and test count are not goals. |
 | `r-golang-testing` | `go` | Go test mechanics: layout, table tests, `t.Parallel`, fakes for external services, `synctest`, `goleak`, `-race`, fuzzing, `httptest` |
+| `r-golang-observability` | `go` | `slog` setup, request logging, no personal data in logs. Prometheus, OpenTelemetry and pprof only when the project uses them or the user asks. |
 | `r-golang-postgres` | `postgres` | Go with PostgreSQL, Supabase and TimescaleDB through `pgx` |
 | `r-golang-sqlite` | `sqlite` | Go with SQLite through `database/sql` |
 
-Each `SKILL.md` stays under 2,500 tokens, with a description under 500 characters. Detail goes in `references/`. Custom skills have no `allowed-tools` line.
+Each `SKILL.md` stays under 2,500 tokens, with a description under 500 characters. Detail goes in `references/`. Code in `references/` is compiled and run before it is committed.
 
 ### Database rules
 
-Both database skills apply the same rules:
+Both database skills apply these rules:
 
 - **No migrations in development.** The schema is one file, such as `db/schema.sql`, applied by code. A schema change edits that file and rebuilds the development database.
 - **Django owns the schema in deployment.** Django models define it and `makemigrations` generates the migrations. The Go service uses the tables and does not own them.
 - **The agent never writes a migration by hand.** Before a schema change it asks whether a migration is needed, and makes one only if the user says yes.
 - **SQL features are allowed:** views, triggers, functions, CTEs, JSON, generated columns, partial indexes, row-level security and TimescaleDB hypertables, kept in the schema file.
 - **No mocks in database tests.** Tests run against a real Postgres (container or `TEST_DATABASE_URL`) or a real SQLite file.
-- **Errors** follow `r-golang-error-handling`. **Tests** follow `r-writing-tests`.
 - **MySQL and SQL Server are out of scope.**
 
 ### r-golang-sqlite
 
-Written from the SQLite and driver docs, not copied from the public SQLite skills, because the two reviewed have no top-level licence. It covers:
+- **Connections:** one write pool with `SetMaxOpenConns(1)`, and a read pool with `query_only`
+- **Settings:** WAL, `busy_timeout`, `foreign_keys` and `synchronous` go in the connection string, because a `PRAGMA` sent through a pool reaches only one connection
+- **Transactions:** writes use `BEGIN IMMEDIATE` through `_txlock=immediate`, because a read transaction that later writes can fail with `SQLITE_BUSY_SNAPSHOT`, which waiting does not fix
+- **Backups:** `VACUUM INTO`, never a file copy of a live database
+- **Drivers:** `modernc.org/sqlite` (no cgo) for new projects, `mattn/go-sqlite3` where a project already uses it
 
-- **Connections:** one write pool with `SetMaxOpenConns(1)` and a separate read pool with `query_only`
-- **Settings:** WAL mode, `busy_timeout`, `foreign_keys` and `synchronous`, set in the connection string so they reach every new connection
-- **Transactions:** `BEGIN IMMEDIATE` for writes through `_txlock=immediate`, short transactions, and retries on `SQLITE_BUSY` and `SQLITE_BUSY_SNAPSHOT`
-- **Schema:** `STRICT` tables in the development schema file
-- **Backups:** `VACUUM INTO` or the backup API, never a plain copy of a live database file
-- **Logging:** slow queries and lock waits through `slog`, with no query arguments in logs
-- **Tests:** a concurrent read and write test against a real file, not only `:memory:`
-- **Drivers:** `modernc.org/sqlite` for new projects, and `mattn/go-sqlite3` where a project already uses it. `references/drivers.md` has both.
-
-The connection strings, `_txlock=immediate`, `STRICT` and `VACUUM INTO` were tested with `modernc.org/sqlite` v1.64.0 and `mattn/go-sqlite3` v1.14.53.
+Tested with `modernc.org/sqlite` v1.64.0 and `mattn/go-sqlite3` v1.14.53.
 
 ### r-golang-postgres
 
-Covers `pgxpool` setup, parameters, scanning, NULLs, keyset pagination, `CopyFrom` and batches, transactions with `FOR UPDATE`, Serializable with retries, Postgres error codes, a slow-query tracer, Supabase poolers, row-level security and tests with `testcontainers-go`. `references/timescale.md` covers hypertables, columnstore, retention, continuous aggregates and time-series queries from Go. Its SQL was tested on TimescaleDB 2.32.2.
+- **Connections:** `pgxpool`. Behind a transaction-mode pooler such as Supabase's, prepared statements may need `default_query_exec_mode=exec`.
+- **Row-level security:** policies do not apply to the table owner or `BYPASSRLS` roles such as `postgres` and `service_role`, so the Go service still filters by user or tenant.
+- **TimescaleDB:** `references/timescale.md` covers hypertables, columnstore, retention and continuous aggregates. Retention periods come from the user.
+
+Tested with pgx v5.13.0 and TimescaleDB 2.32.2.
+
+### r-golang-observability
+
+- **Trace IDs in logs** come from a small wrapper handler, because `otelslog.NewHandler` sends logs only to the OpenTelemetry pipeline and drops them when none is configured.
+- **Metrics middleware** sits inside the request-log middleware and counts a panic as a 500 before passing it on.
 
 ## Project routing template
 
@@ -310,12 +311,14 @@ These rules guide the agent but do not force it. A rule that must never be broke
 
 ## Build order
 
-Each step leaves the repo usable.
+Done: all 22 skills are reviewed and committed in `vendor/` and `custom/`, with `skills.json`.
 
-1. **Set up the repo.** Create the layout, `README.md`, `AGENTS.md`, `CLAUDE.md` and a complete `skills.json`. Save this PRD as `docs/PRD.md`.
-2. **Copy the skills.** Build `sync` and `check`, then commit the 17 upstream skills with their licences, and `r-writing-tests`.
+Each remaining step leaves the repo usable.
+
+1. **Set up the repo.** Add `README.md`, `AGENTS.md` and `CLAUDE.md`. Move this PRD to `docs/PRD.md`.
+2. **Sync and check.** Build `sync` and `check`. `sync` must reproduce the committed `vendor/` exactly.
 3. **Link them.** Build `link`, `unlink` and `list`, and test both agents.
-4. **Write `r-golang-testing`, `r-golang-observability`, `r-golang-postgres` and `r-golang-sqlite`.** Add them to their profiles and finish `templates/AGENTS.md`.
+4. **Write `templates/AGENTS.md`.**
 5. **Try it on one real project.** Use it for a week, then remove skills that never trigger or trigger wrongly.
 6. **Handle updates.** Build `outdated` and `diff`, and run `check` in CI.
 

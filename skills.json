@@ -112,7 +112,6 @@
         "path": "skills/api-and-interface-design"
       }
     },
-    "r-writing-tests": {},
     "r-diagnosing-bugs": {
       "origin": {
         "source": "mattpocock",
@@ -164,7 +163,6 @@
         "path": "skills/golang-safety"
       }
     },
-    "r-golang-testing": {},
     "r-golang-observability": {},
     "r-frontend-design": {
       "origin": {
@@ -184,7 +182,8 @@
         "source": "antfu",
         "path": "skills/nuxt"
       }
-    }
+    },
+    "r-go-testing": {}
   },
   "profiles": {
     "core": [
@@ -194,18 +193,17 @@
       "r-codebase-design",
       "r-domain-modeling",
       "r-api-and-interface-design",
-      "r-writing-tests",
       "r-diagnosing-bugs",
       "r-code-review",
       "r-security-review",
       "r-documentation-and-adrs",
-      "r-simple-english"
+      "r-simple-english",
+      "r-go-testing"
     ],
     "go": [
       "r-golang-error-handling",
       "r-golang-concurrency",
       "r-golang-safety",
-      "r-golang-testing",
       "r-golang-observability"
     ],
     "postgres": [
