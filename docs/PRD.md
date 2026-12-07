@@ -269,15 +269,14 @@ These rules guide the agent but do not force it. A rule that must never be broke
 
 ## Build order
 
-Done: all 18 skills are in `skills/`, with `skills.json` and `README.md`.
+Done: all 18 skills are in `skills/`, with `skills.json`, `README.md`, `AGENTS.md`, `CLAUDE.md` and this PRD in `docs/`.
 
 Each remaining step leaves the repo usable.
 
-1. **Set up the repo.** Add `AGENTS.md` and `CLAUDE.md`. Move this PRD to `docs/PRD.md`.
-2. **Check.** Build `check` and run it in CI.
-3. **Link them.** Build `link`, `unlink` and `list`, and test both agents.
-4. **Write `templates/AGENTS.md`.**
-5. **Try it on one real project.** Use it for a week, then remove skills that never trigger or trigger wrongly.
+1. **Check.** Build `check` and run it in CI.
+2. **Link them.** Build `link`, `unlink` and `list`, and test both agents.
+3. **Write `templates/AGENTS.md`.**
+4. **Try it on one real project.** Use it for a week, then remove skills that never trigger or trigger wrongly.
 
 ## Acceptance tests
 
@@ -297,7 +296,7 @@ Version 1 is done when all of these pass:
 | Risk | Response |
 | --- | --- |
 | A skill has wrong or outdated instructions | Code in skills is compiled before commit; review skills that trigger wrongly after the trial week |
-| Codex does not find symlinked skills, as [one user reported in April 2026](https://community.openai.com/t/local-skills-in-agents-skills-are-no-longer-discovered-in-new-codex-sessions/1379522) | Test in step 3; use `--copy` for Codex if it fails |
+| Codex does not find symlinked skills, as [one user reported in April 2026](https://community.openai.com/t/local-skills-in-agents-skills-are-no-longer-discovered-in-new-codex-sessions/1379522) | Test in step 2; use `--copy` for Codex if it fails |
 | The wrong skill triggers, or none does | Tighten the description or the routing in `AGENTS.md` |
 | Skills fall behind Go, pgx or Nuxt releases | Check the versions named in skills when a project upgrades |
 
@@ -305,5 +304,5 @@ Version 1 is done when all of these pass:
 
 | Decision | Default if not decided | Needed by |
 | --- | --- | --- |
-| Which project to try first | A Go service that uses Postgres or SQLite | Step 5 |
-| Whether teammates will use the repo | Personal use, with symlinks | Step 3 |
+| Which project to try first | A Go service that uses Postgres or SQLite | Step 4 |
+| Whether teammates will use the repo | Personal use, with symlinks | Step 2 |
