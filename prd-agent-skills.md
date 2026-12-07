@@ -4,7 +4,7 @@ Dec 7, 2026 · @Dev
 
 ## Summary
 
-Build one private git repo, `agent-skills`, that holds every skill used across projects. A small script links the right set into each project for both Claude Code and Codex. Version 1 ships 26 skills: 25 copied from public repos at fixed commits, and one written in-house for SQLite with Go.
+Build one private git repo, `agent-skills`, that holds every skill used across projects. A small script links the right set into each project for both Claude Code and Codex. Version 1 ships 26 skills: 24 copied from public repos at fixed commits, and two written in-house: `r-writing-tests` and `r-sqlite-go`. Every skill this repo adds is named with the prefix `r-`. The repo is under the MIT licence; copied skills keep their own licences.
 
 ### Problem
 
@@ -49,18 +49,21 @@ The first `link` makes the core skills available in every project. The second ad
 ```text
 agent-skills/
 ├── README.md
+├── LICENSE              # MIT, for this repo's own work
 ├── AGENTS.md              # rules for working on this repo
 ├── CLAUDE.md              # one line: @AGENTS.md
 ├── skills.json            # manifest: sources, commits, profiles
 ├── bin/skills             # the command-line script
 ├── vendor/                # copied from upstream, never edited by hand
-│   ├── golang-database/
+│   ├── r-golang-database/
 │   │   ├── SKILL.md
 │   │   ├── references/
 │   │   └── LICENSE
 │   └── ...
 ├── custom/                # written here
-│   └── sqlite-go/
+│   ├── r-writing-tests/
+│   │   └── SKILL.md
+│   └── r-sqlite-go/
 │       └── SKILL.md
 ├── templates/
 │   └── AGENTS.md          # starter routing rules for a project
@@ -76,21 +79,23 @@ agent-skills/
 | All projects (`--global`) | `~/.claude/skills/<name>` | `~/.agents/skills/<name>` |
 | One project | `.claude/skills/<name>` | `.agents/skills/<name>` |
 
-Links are symlinks by default, so one edit in `agent-skills` reaches every project. The `--copy` option writes real files instead, for repos shared with teammates or CI.
+Here `<name>` is the prefixed name, such as `r-golang-database`. Links are symlinks by default, so one edit in `agent-skills` reaches every project. The `--copy` option writes real files instead, for repos shared with teammates or CI.
 
 ## Base skills
 
-Skills are grouped into seven profiles. `core` goes on globally; each project adds the profiles for its stack.
+Skills are grouped into seven profiles. `core` goes on globally; each project adds the profiles for its stack. The table gives upstream names; each is installed with the `r-` prefix (see Naming).
 
 | Profile | Skills | Count | Description size (characters) |
 | --- | --- | --- | --- |
-| `core` | `create-prd`, `grill-me`, `grilling`, `codebase-design`, `domain-modeling`, `api-and-interface-design`, `tdd`, `diagnosing-bugs`, `code-review`, `security-review`, `documentation-and-adrs`, `simple-english` | 12 | 3,603 |
+| `core` | `create-prd`, `grill-me`, `grilling`, `codebase-design`, `domain-modeling`, `api-and-interface-design`, `writing-tests` (custom), `diagnosing-bugs`, `code-review`, `security-review`, `documentation-and-adrs`, `simple-english` | 12 | 3,776 |
 | `go` | `golang-error-handling`, `golang-database`, `golang-concurrency`, `golang-safety`, `golang-testing`, `golang-observability` | 6 | 3,938 |
 | `postgres` | `supabase-postgres-best-practices`, `postgres-database-migration` | 2 | 1,906 |
 | `sqlite` | `sqlite-go` (custom) | 1 | 500 or less |
 | `design` | `frontend-design` | 1 | 204 |
 | `vue` | `vue-best-practices`, `nuxt` | 2 | 483 |
 | `svelte` | `svelte-core-bestpractices`, `svelte-code-writer` | 2 | 543 |
+
+`tdd` from `mattpocock/skills` was reviewed and replaced by the custom `r-writing-tests`: tests are written after the implementation, chosen by risk, and each one has a single reason to fail. Coverage and test count are not goals.
 
 Descriptions matter because agents load them at the start of a session. At about four characters a token, `core` + `go` + `postgres` costs roughly 2,400 tokens.
 
@@ -105,7 +110,7 @@ These commits were the latest on 7 December 2026.
 | [phuryn/pm-skills](https://github.com/phuryn/pm-skills) | `pm-execution/skills/` | `9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef` | MIT |
 | [mattpocock/skills](https://github.com/mattpocock/skills) | `skills/engineering/`, `skills/productivity/` | `3e16bfae7f8810fc16e49adce5e7fe0773c79762` | MIT |
 | [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) | `skills/` | `57d90c8b288b6d87787e6451f24af6e095ef4488` | MIT |
-| [getsentry/skills](https://github.com/getsentry/skills) | `skills/` | `a582c51ee29d0f35e6ac321340796f77d43da733` | Apache 2.0 |
+| [getsentry/skills](https://github.com/getsentry/skills) | `skills/` | `a582c51ee29d0f35e6ac321340796f77d43da733` | Apache 2.0; `security-review` references are CC BY-SA 4.0 (from OWASP) |
 | [AminBlg/SimpleEnglish](https://github.com/AminBlg/SimpleEnglish) | `skills/` | `300432a9e4c473229a7049ab61b8ca2522d9214c` | MIT |
 | [samber/cc-skills-golang](https://github.com/samber/cc-skills-golang) | `skills/` | `545e9d9aaf00df6a5ac8ff6c7bb3f977a6621bbf` | MIT |
 | [supabase/agent-skills](https://github.com/supabase/agent-skills) | `skills/` | `c9be0e931b7930f7d02126d04774d904c381e7d7` | MIT |
@@ -115,9 +120,23 @@ These commits were the latest on 7 December 2026.
 | [antfu/skills](https://github.com/antfu/skills) | `skills/` | `891e3274dce6202665d6ad8bf5c5e629c102f31f` | MIT |
 | [sveltejs/ai-tools](https://github.com/sveltejs/ai-tools) | `tools/skills/` | `5c3ad9bac30f332e3e539d0a36a2c7822c44def2` | MIT |
 
+### Naming
+
+Every skill this repo adds is named `r-<name>`: `r-code-review`, `r-golang-database`, `r-sqlite-go`. This keeps them apart from built-in and plugin skills with the same name, such as Claude Code's own `code-review` and `security-review`.
+
+Both agents take the skill's name from the `name:` field in `SKILL.md`, so renaming the folder is not enough. `sync` applies one fixed rewrite to each copied skill, and nothing else:
+
+1. The folder becomes `vendor/r-<name>/`.
+2. The `name:` line becomes `name: r-<name>`.
+3. In `.md` files, a mention of another installed skill in quotes or backticks (`"grilling"`, `` `code-review` ``) gets the prefix. Mentions of skills that are not installed stay as they are.
+
+The manifest key is the prefixed name, and `upstream_name` keeps the original.
+
 ### Dependencies and exclusions
 
-- **`grill-me` needs `grilling`.** It only calls that skill, so both are in `core`.
+- **`grill-me` needs `grilling`.** It only calls that skill, so both are in `core`. `grill-me` can only be started by the user (`/r-grill-me`).
+- **`code-review` and `security-review` clash with Claude Code built-ins.** The `r-` prefix solves this.
+- **`domain-modeling` owns ADRs and `GLOSSARY.md`.** `documentation-and-adrs` also has ADR rules (another folder and template, and it keeps old ADRs). The project `AGENTS.md` routes ADRs to `r-domain-modeling`.
 - **`code-review` expects an issue tracker.** Upstream sets this up with `/setup-matt-pocock-skills`, which is not included. The project `AGENTS.md` names the tracker instead.
 - **`svelte-code-writer` runs `npx @sveltejs/mcp`.** It needs Node and network access.
 - **`golang-how-to` is left out.** It routes to the full Go pack, most of which is not installed here. `AGENTS.md` does the routing.
@@ -150,31 +169,33 @@ The tool is one Bash script, `bin/skills`, that depends only on `git` and `jq`. 
     }
   },
   "skills": {
-    "golang-database": {
+    "r-golang-database": {
       "source": "samber-go",
-      "path": "skills/golang-database"
+      "path": "skills/golang-database",
+      "upstream_name": "golang-database"
     },
-    "grill-me": {
+    "r-grill-me": {
       "source": "mattpocock",
       "path": "skills/productivity/grill-me",
-      "requires": ["grilling"]
+      "upstream_name": "grill-me",
+      "requires": ["r-grilling"]
     },
-    "sqlite-go": { "source": "custom" }
+    "r-sqlite-go": { "source": "custom" }
   },
   "profiles": {
-    "go": ["golang-database", "golang-testing"],
-    "sqlite": ["sqlite-go"]
+    "go": ["r-golang-database", "r-golang-testing"],
+    "sqlite": ["r-sqlite-go"]
   }
 }
 ```
 
-This sample is shortened. The real file holds every source, skill and profile listed above.
+This sample is shortened. The real file holds every source, skill and profile listed above. A skill whose licence differs from its source's lists its own `license` and `license_files`, where `license_files` maps each local file name to its upstream path.
 
 ### Commands
 
 | Command | What it does |
 | --- | --- |
-| `skills sync` | Fetches each source at its fixed commit and rebuilds `vendor/`, including licence files |
+| `skills sync` | Fetches each source at its fixed commit and rebuilds `vendor/`, including licence files, and applies the `r-` rewrite |
 | `skills link <profile>... [--global] [--copy]` | Adds the profiles to this project, or to all projects |
 | `skills unlink <profile>... [--global]` | Removes only what `link` created, except skills another linked profile still needs |
 | `skills list` | Shows linked skills, their scope, and total description size |
@@ -197,20 +218,20 @@ This sample is shortened. The real file holds every source, skill and profile li
 | Check | Result |
 | --- | --- |
 | Each skill has a `SKILL.md` with `name` and `description` | Fail if missing |
-| Folder name matches `name` | Fail if different |
+| Folder name matches `name`, and both start with `r-` | Fail if different |
 | Skill names are unique across `vendor/` and `custom/` | Fail if repeated |
 | Each skill in `requires` and in a profile exists | Fail if missing |
 | Each copied skill has its licence, and NOTICE where upstream has one | Fail if missing |
-| `vendor/` matches the fixed commits | Fail if edited by hand |
+| `vendor/` matches the fixed commits plus the `r-` rewrite | Fail if edited by hand |
 | `core` plus any one project's profiles stays under 12,000 description characters | Warn if over |
 | A skill mentions another skill that is not installed | Warn |
 | A skill contains a script or binary | List it for review |
 
 The 12,000-character limit is a starting value, about 3,000 tokens. Codex caps its starting skill list at [2% of the context window, or 8,000 characters when the window is unknown](https://learn.chatgpt.com/docs/build-skills), and shortens descriptions beyond that.
 
-## Custom skill: sqlite-go
+## Custom skill: r-sqlite-go
 
-`sqlite-go` gives an agent the rules for using SQLite safely from Go's `database/sql`. Write it from the official SQLite and driver docs, not by copying the public SQLite skills, because the two reviewed have no top-level licence.
+`r-sqlite-go` gives an agent the rules for using SQLite safely from Go's `database/sql`. Write it from the official SQLite and driver docs, not by copying the public SQLite skills, because the two reviewed have no top-level licence.
 
 It must cover:
 
@@ -230,15 +251,17 @@ Keep `SKILL.md` under 2,500 tokens and its description under 500 characters. Put
 
 ```md
 ## Skills
-- New feature: use `create-prd` before writing code.
-- Go code: use the matching `golang-*` skill.
-- Postgres schema or query: use `supabase-postgres-best-practices`.
-- Postgres migration: use `postgres-database-migration`.
-- SQLite: use `sqlite-go`.
-- Logging, metrics or tracing: use `golang-observability`.
-- New screen: use `frontend-design`.
-- User-facing docs: use `simple-english` in strict mode.
-- Login, payments or user input: run `security-review` before merge.
+- New feature: use `r-create-prd` before writing code.
+- After an implementation works: use `r-writing-tests`.
+- Go code: use the matching `r-golang-*` skill.
+- Postgres schema or query: use `r-supabase-postgres-best-practices`.
+- Postgres migration: use `r-postgres-database-migration`.
+- SQLite: use `r-sqlite-go`.
+- Logging, metrics or tracing: use `r-golang-observability`.
+- New screen: use `r-frontend-design`.
+- Architecture decision (ADR) or domain terms: use `r-domain-modeling`. It owns `docs/adr/` and `GLOSSARY.md`; do not use the ADR rules in `r-documentation-and-adrs`.
+- User-facing docs: use `r-simple-english` in strict mode.
+- Login, payments or user input: run `r-security-review` before merge.
 
 ## Project facts
 - Issue tracker: <GitHub Issues, Linear, or none>
@@ -255,9 +278,9 @@ These rules guide the agent but do not force it. A rule that must never be broke
 Each step leaves the repo usable.
 
 1. **Set up the repo.** Create the layout, `README.md`, `AGENTS.md`, `CLAUDE.md` and a complete `skills.json`. Save this PRD as `docs/PRD.md`.
-2. **Copy the skills.** Build `sync` and `check`, then commit the 25 upstream skills with their licences.
+2. **Copy the skills.** Build `sync` and `check`, then commit the 24 upstream skills with their licences, and `r-writing-tests`.
 3. **Link them.** Build `link`, `unlink` and `list`, and test both agents.
-4. **Write `sqlite-go`.** Add it to the `sqlite` profile and finish `templates/AGENTS.md`.
+4. **Write `r-sqlite-go`.** Add it to the `sqlite` profile and finish `templates/AGENTS.md`.
 5. **Try it on one real project.** Use it for a week, then remove skills that never trigger or trigger wrongly.
 6. **Handle updates.** Build `outdated` and `diff`, and run `check` in CI.
 
@@ -272,7 +295,7 @@ Version 1 is done when all of these pass:
 - [ ] `unlink go` removes the 6 Go skills and leaves every other skill in place.
 - [ ] `sync` on a fresh clone reproduces `vendor/` exactly.
 - [ ] `check` fails when a file in `vendor/` is edited or a licence is removed.
-- [ ] Asked to add a SQLite write path in Go, each agent picks `sqlite-go` unprompted in at least 4 of 5 fresh sessions.
+- [ ] Asked to add a SQLite write path in Go, each agent picks `r-sqlite-go` unprompted in at least 4 of 5 fresh sessions.
 - [ ] The script tests pass on macOS and Linux.
 
 ## Risks

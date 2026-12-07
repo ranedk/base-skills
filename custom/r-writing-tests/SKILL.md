@@ -1,5 +1,5 @@
 ---
-name: writing-tests
+name: r-writing-tests
 description: Write a small set of relevant tests after code works. Use after implementing a feature or fixing a bug, when asked to add or review tests, or when a suite has duplicate tests, flaky tests or many failures from one cause. Picks tests by risk and gives each one a single reason to fail. Never aims at coverage or test count.
 ---
 
