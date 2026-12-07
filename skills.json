@@ -60,6 +60,10 @@
     "diagnosing-bugs": {
       "source": "mattpocock",
       "path": "skills/engineering/diagnosing-bugs"
+    },
+    "code-review": {
+      "source": "mattpocock",
+      "path": "skills/engineering/code-review"
     }
   },
   "profiles": {
@@ -71,7 +75,8 @@
       "domain-modeling",
       "api-and-interface-design",
       "writing-tests",
-      "diagnosing-bugs"
+      "diagnosing-bugs",
+      "code-review"
     ]
   }
 }
