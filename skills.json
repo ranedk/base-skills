@@ -40,6 +40,14 @@
       "license_files": [
         "LICENSE"
       ]
+    },
+    "samber-go": {
+      "repo": "https://github.com/samber/cc-skills-golang",
+      "commit": "545e9d9aaf00df6a5ac8ff6c7bb3f977a6621bbf",
+      "license": "MIT",
+      "license_files": [
+        "LICENSE"
+      ]
     }
   },
   "skills": {
@@ -108,6 +116,11 @@
       "source": "simpleenglish",
       "path": "skills/simple-english",
       "upstream_name": "simple-english"
+    },
+    "r-golang-error-handling": {
+      "source": "samber-go",
+      "path": "skills/golang-error-handling",
+      "upstream_name": "golang-error-handling"
     }
   },
   "profiles": {
@@ -124,6 +137,9 @@
       "r-security-review",
       "r-documentation-and-adrs",
       "r-simple-english"
+    ],
+    "go": [
+      "r-golang-error-handling"
     ]
   }
 }
