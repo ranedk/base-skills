@@ -35,6 +35,15 @@ Supabase gives two kinds of connection string:
 
 If prepared statements fail behind a transaction-mode pooler, add `default_query_exec_mode=exec` (or `simple_protocol`) to the connection string. Check the current Supabase documentation for what its pooler supports.
 
+## Row-level security
+
+- A policy does not apply to the table owner, to superusers or to roles with `BYPASSRLS`. A Go service that connects as `postgres` or as Supabase's `service_role` skips every policy. Do not rely on RLS to protect data the service reads. Filter by user or tenant in the query as well.
+- If the service must run under the policies, connect as a role without `BYPASSRLS` and, for the owner, add `ALTER TABLE ... FORCE ROW LEVEL SECURITY`.
+- In a policy, wrap function calls in a sub-select so Postgres calls them once per query, not once per row: `USING ((SELECT auth.uid()) = user_id)`, not `USING (auth.uid() = user_id)`. The same applies to `current_setting(...)`.
+- Index every column a policy filters on, such as `user_id` or `team_id`.
+- A `SECURITY DEFINER` helper function bypasses RLS on the tables it reads. Put it in a schema that clients cannot reach, set `search_path = ''`, check the caller's identity inside it, and revoke `EXECUTE` from roles that must not call it.
+- Test each policy: connect as the restricted role in a test and check that another user's rows are not visible.
+
 ## Slow-query tracer
 
 ```go

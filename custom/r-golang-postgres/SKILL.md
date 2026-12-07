@@ -31,6 +31,8 @@ When you design a table, add an index for each foreign key (Postgres does not ad
 
 You can use features that Postgres and Supabase support: views, triggers, functions, CTEs, `JSONB`, generated columns, partial indexes, row-level security and TimescaleDB hypertables. Keep each one in the schema file, never created from Go at run time. When Go code depends on a trigger or a policy, add a one-line comment at the call site that names it, because the behaviour is not visible in the query.
 
+Row-level security does not apply to the table owner or to roles with `BYPASSRLS`, such as `postgres` and Supabase's `service_role`. Read `references/pgx.md` before you write a policy or rely on one from Go.
+
 ## TimescaleDB
 
 If the project uses TimescaleDB, or a table holds time-series data (metrics, readings, events, logs), read `references/timescale.md` before you design the table or write its queries. In short: use a hypertable partitioned on the event time, write in batches, filter every query on a time range, and serve dashboards from continuous aggregates. Ask the user for retention periods. Never guess them.

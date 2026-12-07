@@ -4,7 +4,7 @@ Dec 7, 2026 · @Dev
 
 ## Summary
 
-Build one private git repo, `agent-skills`, that holds every skill used across projects. A small script links the right set into each project for both Claude Code and Codex. Version 1 ships 25 skills: 22 copied from public repos at fixed commits, and three written in-house: `r-writing-tests`, `r-golang-postgres` and `r-golang-sqlite`. Every skill this repo adds is named with the prefix `r-`. The repo is under the MIT licence; copied skills keep their own licences.
+Build one private git repo, `agent-skills`, that holds every skill used across projects. A small script links the right set into each project for both Claude Code and Codex. Version 1 ships 24 skills: 21 copied from public repos at fixed commits, and three written in-house: `r-writing-tests`, `r-golang-postgres` and `r-golang-sqlite`. Every skill this repo adds is named with the prefix `r-`. The repo is under the MIT licence; copied skills keep their own licences.
 
 ### Problem
 
@@ -92,7 +92,7 @@ Skills are grouped into seven profiles. `core` goes on globally; each project ad
 | --- | --- | --- | --- |
 | `core` | `create-prd`, `grill-me`, `grilling`, `codebase-design`, `domain-modeling`, `api-and-interface-design`, `writing-tests` (custom), `diagnosing-bugs`, `code-review`, `security-review`, `documentation-and-adrs`, `simple-english` | 12 | 3,797 |
 | `go` | `golang-error-handling`, `golang-concurrency`, `golang-safety`, `golang-testing`, `golang-observability` | 5 | 3,481 |
-| `postgres` | `supabase-postgres-best-practices`, `golang-postgres` (custom) | 2 | 1,203 |
+| `postgres` | `golang-postgres` (custom) | 1 | 367 |
 | `sqlite` | `golang-sqlite` (custom) | 1 | 352 |
 | `design` | `frontend-design` | 1 | 204 |
 | `vue` | `vue-best-practices`, `nuxt` | 2 | 483 |
@@ -100,7 +100,7 @@ Skills are grouped into seven profiles. `core` goes on globally; each project ad
 
 `tdd` from `mattpocock/skills` was reviewed and replaced by the custom `r-writing-tests`: tests are written after the implementation, chosen by risk, and each one has a single reason to fail. Coverage and test count are not goals.
 
-Descriptions matter because agents load them at the start of a session. At about four characters a token, `core` + `go` + `postgres` costs roughly 2,100 tokens.
+Descriptions matter because agents load them at the start of a session. At about four characters a token, `core` + `go` + `postgres` costs roughly 1,900 tokens.
 
 `golang-observability` covers logging with `slog`. `simple-english` covers ASD-STE100: plain mode is the default, and strict mode runs when asked for.
 
@@ -116,7 +116,6 @@ These commits were the latest on 7 December 2026.
 | [getsentry/skills](https://github.com/getsentry/skills) | `skills/` | `a582c51ee29d0f35e6ac321340796f77d43da733` | Apache 2.0; `security-review` references are CC BY-SA 4.0 (from OWASP) |
 | [AminBlg/SimpleEnglish](https://github.com/AminBlg/SimpleEnglish) | `skills/` | `300432a9e4c473229a7049ab61b8ca2522d9214c` | MIT |
 | [samber/cc-skills-golang](https://github.com/samber/cc-skills-golang) | `skills/` | `545e9d9aaf00df6a5ac8ff6c7bb3f977a6621bbf` | MIT |
-| [supabase/agent-skills](https://github.com/supabase/agent-skills) | `skills/` | `c9be0e931b7930f7d02126d04774d904c381e7d7` | MIT |
 | [anthropics/skills](https://github.com/anthropics/skills) | `skills/` | `c82f95bc9d46711013adb11f692bcd915f559ce0` | Apache 2.0 (`frontend-design`) |
 | [vuejs-ai/skills](https://github.com/vuejs-ai/skills) | `skills/` | `198f0cd8f7f9c0a3d9b566ccc16de6677519ee78` | MIT |
 | [antfu/skills](https://github.com/antfu/skills) | `skills/` | `891e3274dce6202665d6ad8bf5c5e629c102f31f` | MIT |
@@ -140,6 +139,7 @@ The manifest key is the prefixed name, and `upstream_name` keeps the original.
 - **`code-review` and `security-review` clash with Claude Code built-ins.** The `r-` prefix solves this.
 - **`domain-modeling` owns ADRs and `GLOSSARY.md`.** `documentation-and-adrs` also has ADR rules (another folder and template, and it keeps old ADRs). The project `AGENTS.md` routes ADRs to `r-domain-modeling`.
 - **`golang-database` is replaced by two custom skills.** It forbade schema work and SQL features such as triggers and row-level security, required mocks in database tests, and covered MySQL. `r-golang-postgres` and `r-golang-sqlite` keep its good rules and follow the database rules below.
+- **`supabase-postgres-best-practices` is left out.** Almost all of it is general Postgres advice that `r-golang-postgres` already covers, and it asks to be loaded before writing migrations. Its Supabase-specific advice on row-level security is in `r-golang-postgres/references/pgx.md`.
 - **`postgres-database-migration` (timescale/pg-aiguide) is left out.** It writes migrations, which the database rules forbid. TimescaleDB practices are in `r-golang-postgres/references/timescale.md` instead.
 - **`code-review` expects an issue tracker.** Upstream sets this up with `/setup-matt-pocock-skills`, which is not included. The project `AGENTS.md` names the tracker instead.
 - **`svelte-code-writer` runs `npx @sveltejs/mcp`.** It needs Node and network access.
@@ -272,7 +272,7 @@ The connection strings, `_txlock=immediate`, `STRICT` and `VACUUM INTO` were tes
 
 ### r-golang-postgres
 
-Covers `pgxpool` setup, parameters, scanning, NULLs, keyset pagination, `CopyFrom` and batches, transactions with `FOR UPDATE`, Serializable with retries, Postgres error codes, a slow-query tracer, Supabase poolers and tests with `testcontainers-go`. `references/timescale.md` covers hypertables, columnstore, retention, continuous aggregates and time-series queries from Go. Its SQL was tested on TimescaleDB 2.32.2.
+Covers `pgxpool` setup, parameters, scanning, NULLs, keyset pagination, `CopyFrom` and batches, transactions with `FOR UPDATE`, Serializable with retries, Postgres error codes, a slow-query tracer, Supabase poolers, row-level security and tests with `testcontainers-go`. `references/timescale.md` covers hypertables, columnstore, retention, continuous aggregates and time-series queries from Go. Its SQL was tested on TimescaleDB 2.32.2.
 
 ## Project routing template
 
@@ -284,7 +284,6 @@ Covers `pgxpool` setup, parameters, scanning, NULLs, keyset pagination, `CopyFro
 - After an implementation works: use `r-writing-tests`.
 - Go code: use the matching `r-golang-*` skill.
 - Go with Postgres, Supabase or TimescaleDB: use `r-golang-postgres`.
-- Postgres schema design or slow query: also use `r-supabase-postgres-best-practices`.
 - Go with SQLite: use `r-golang-sqlite`.
 - Schema change: ask whether a migration is needed. Never write a migration by hand.
 - Logging, metrics or tracing: use `r-golang-observability`.
@@ -308,7 +307,7 @@ These rules guide the agent but do not force it. A rule that must never be broke
 Each step leaves the repo usable.
 
 1. **Set up the repo.** Create the layout, `README.md`, `AGENTS.md`, `CLAUDE.md` and a complete `skills.json`. Save this PRD as `docs/PRD.md`.
-2. **Copy the skills.** Build `sync` and `check`, then commit the 22 upstream skills with their licences, and `r-writing-tests`.
+2. **Copy the skills.** Build `sync` and `check`, then commit the 21 upstream skills with their licences, and `r-writing-tests`.
 3. **Link them.** Build `link`, `unlink` and `list`, and test both agents.
 4. **Write `r-golang-postgres` and `r-golang-sqlite`.** Add them to their profiles and finish `templates/AGENTS.md`.
 5. **Try it on one real project.** Use it for a week, then remove skills that never trigger or trigger wrongly.
@@ -319,7 +318,7 @@ Each step leaves the repo usable.
 Version 1 is done when all of these pass:
 
 - [ ] On a clean machine, clone plus `link core --global` takes under one minute.
-- [ ] After `link go postgres`, Claude Code and Codex both list the 7 project skills and the 12 core skills.
+- [ ] After `link go postgres`, Claude Code and Codex both list the 6 project skills and the 12 core skills.
 - [ ] Running `link` twice changes nothing the second time, and `git status` in the project stays clean.
 - [ ] `link` stops without changes when a real folder with the same name already exists.
 - [ ] `unlink go` removes the 5 Go skills and leaves every other skill in place.
