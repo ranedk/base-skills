@@ -53,6 +53,9 @@
     "api-and-interface-design": {
       "source": "addyosmani",
       "path": "skills/api-and-interface-design"
+    },
+    "writing-tests": {
+      "source": "custom"
     }
   },
   "profiles": {
@@ -62,7 +65,8 @@
       "grill-me",
       "codebase-design",
       "domain-modeling",
-      "api-and-interface-design"
+      "api-and-interface-design",
+      "writing-tests"
     ]
   }
 }
