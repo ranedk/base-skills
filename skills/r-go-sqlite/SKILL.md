@@ -62,6 +62,6 @@ Time the query helpers and log slow or failed queries through `slog` with SQL te
 ## Tests
 
 - Never mock the database: no `sqlmock`, no mocked repository.
-- Ask the user once per project before tests create database files. The default is a real file in `t.TempDir()` with the same two pools and settings as production (helper in `references/drivers.md`). `:memory:` hides WAL and locking; use it only for pure query logic.
+- Tests use the database named under `Test database` in the project's `AGENTS.md`. If the line is missing, ask the user and add the answer there. The usual answer is a real file in `t.TempDir()` with the same two pools and settings as production (helper in `references/drivers.md`). `:memory:` hides WAL and locking; use it only for pure query logic.
 - Apply the same schema file.
 - Test what only a real database proves: constraints, `STRICT` type errors, triggers, error mapping. Include one test where several goroutines write and read at once through both pools: no `SQLITE_BUSY`, correct final data.

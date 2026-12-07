@@ -16,7 +16,7 @@ This repo holds skills for Claude Code and Codex, for Go services on PostgreSQL,
 
 - Never write database migrations by hand. Ask whether a migration is needed; Django generates them in deployment. In development the schema is one file.
 - Tests come after the code works, chosen by risk, against a real database. No mocks of the database or of the project's own packages.
-- Mocks only for external services, as hand-written fakes. Tests ask once per project which database to use.
+- Mocks only for external services, as hand-written fakes. Tests use the database named under `Test database` in the project's `AGENTS.md`, and ask only when it is missing.
 - Keyset pagination in SQL, cursor pagination in APIs. JSON field names in `snake_case`.
 - Docs and ADRs describe the latest state; a changed decision gets a new ADR and the old one is deleted.
 - `r-simple-english` applies to documents only, not chat replies.

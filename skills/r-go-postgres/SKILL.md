@@ -62,6 +62,6 @@ For time-series tables (metrics, readings, events), read `references/timescale.m
 ## Tests
 
 - Never mock the database: no `sqlmock`, no mocked repository.
-- Ask the user once per project which database tests use: `TEST_DATABASE_URL`, a local container, or `testcontainers-go` (helper in `references/pgx.md`). Never a shared or production database.
+- Tests use the database named under `Test database` in the project's `AGENTS.md`. If the line is missing, ask the user (`TEST_DATABASE_URL`, a local container, or `testcontainers-go`; helper in `references/pgx.md`) and add the answer there. Never a shared or production database.
 - Apply the same schema file. Isolate each test with a rolled-back transaction or its own schema.
 - Test what only a real database proves: constraints, NULL round trips, locking, triggers, policies, error-code mapping. For races, run two goroutines on the same rows (two transfers must not overdraw one account).

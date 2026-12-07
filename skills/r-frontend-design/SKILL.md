@@ -4,6 +4,8 @@ description: Distinctive, intentional visual design for new UI or a redesign - a
 license: Complete terms in LICENSE.txt
 ---
 
+<!-- Modified by Devendra K Rane from anthropics/skills frontend-design (Apache-2.0): shortened. See ORIGIN.md. -->
+
 # Frontend Design
 
 Design like a studio lead whose client rejected every proposal that felt templated. Make deliberate choices about palette, type and layout that fit this brief, and take risks where they are justified.

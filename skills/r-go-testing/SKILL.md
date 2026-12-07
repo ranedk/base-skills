@@ -75,7 +75,7 @@ Use a table only when the cases share setup and checks. With `testify`, create `
 - For an external service (payments, email, a third-party API), define a small interface where it is used and write a hand-made fake that records what it got and returns set values. For HTTP clients, prefer `httptest.NewServer`.
 - Check the outcome, not that a fake was called, unless sending the call is the behavior.
 - Inject the clock, randomness and ID generators.
-- Before a test uses a real database, ask the user which one: an existing test database, a container, or a temporary SQLite file.
+- Tests that need a database use the one named under `Test database` in the project's `AGENTS.md`. If the line is missing, ask the user (an existing test database, a container, or a temporary SQLite file) and add the answer there.
 
 ## 5. Time, concurrency and races
 

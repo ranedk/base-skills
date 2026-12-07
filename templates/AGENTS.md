@@ -16,4 +16,5 @@
 - Issue tracker: <GitHub Issues, Linear, or none>
 - Test command: <command>
 - Lint command: <command>
+- Test database: <TEST_DATABASE_URL | testcontainers-go | SQLite file in t.TempDir()>
 - Nuxt server routes and SSR: <not used: the Nuxt app only calls the Go API | used for ...>

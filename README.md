@@ -40,7 +40,7 @@ Each skill is linked for Claude Code (`.claude/skills/`) and Codex (`.agents/ski
 
 Then copy `templates/AGENTS.md` into the project as `AGENTS.md`, trim it to the stack, and add a `CLAUDE.md` containing `@AGENTS.md`.
 
-`link` and `unlink` never change a file or folder they did not create. On a clash they stop, name the path and change nothing. An edited copy is never removed. To refresh copies after the skills change, delete them and link again.
+`link` and `unlink` never change a file or folder they did not create. On a clash they stop, name the path and change nothing. An edited copy is never removed. To refresh copies after the skills change, delete them and link again. After moving this repo, run `link` again in each project: it re-points links into the old location, which `list` shows as `moved`.
 
 ## Rules the skills enforce
 

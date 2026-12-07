@@ -3,6 +3,8 @@ name: r-go-security
 description: Security review of Go services with Postgres, Supabase or SQLite - authorization, injection, secrets, SSRF, path traversal, auth tokens, row-level security and denial of service. Use when asked for a security review or audit, before merging login, payment, upload or user-input code, or when checking Go code for vulnerabilities.
 ---
 
+<!-- Modified by Devendra K Rane from getsentry/skills security-review (Apache-2.0): rewritten for Go, Postgres and SQLite. See ORIGIN.md. -->
+
 # Go Security Review
 
 Report only what you are confident an attacker can exploit. Review the files or diff the user gave; research the whole codebase to decide.

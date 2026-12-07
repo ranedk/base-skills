@@ -126,6 +126,27 @@ test_symlinked_script() {
 	[ "$(readlink .claude/skills/r-go-sqlite)" = "$REPO/skills/r-go-sqlite" ] || fail "wrong target through symlinked script"
 }
 
+test_moved_repo() {
+	old=$tmp/old-agent-skills
+	mkdir -p .claude/skills .agents/skills
+	for d in .claude/skills .agents/skills; do ln -s "$old/skills/r-go-sqlite" "$d/r-go-sqlite"; done
+	echo sqlite >.claude/agent-skills-profiles
+	run list || fail "list failed"
+	grep -q 'r-go-sqlite.*moved/moved' "$tmp/out" || fail "list does not show moved links: $(cat "$tmp/out")"
+	run link sqlite || fail "link over moved links failed: $(cat "$tmp/out")"
+	[ "$(readlink .claude/skills/r-go-sqlite)" = "$REPO/skills/r-go-sqlite" ] || fail "moved link not re-pointed"
+	for d in .claude/skills .agents/skills; do rm "$d/r-go-sqlite"; ln -s "$old/skills/r-go-sqlite" "$d/r-go-sqlite"; done
+	run unlink sqlite || fail "unlink of moved links failed: $(cat "$tmp/out")"
+	[ ! -L .agents/skills/r-go-sqlite ] || fail "moved link not removed"
+}
+
+test_other_link_is_foreign() {
+	mkdir -p "$tmp/elsewhere/skills/r-go-sqlite" .claude/skills
+	ln -s "$tmp/elsewhere/skills/r-go-sqlite" .claude/skills/r-go-sqlite
+	if run link sqlite; then fail "link replaced a symlink into a folder that is not agent-skills"; fi
+	[ "$(readlink .claude/skills/r-go-sqlite)" = "$tmp/elsewhere/skills/r-go-sqlite" ] || fail "foreign link changed"
+}
+
 t "link: project links for both agents, git stays clean" test_link_project
 t "link: second run changes nothing" test_link_twice
 t "link: stops on a real folder and changes nothing" test_clash_changes_nothing
@@ -136,5 +157,7 @@ t "link --global: core in the home folder" test_global
 t "link: unknown profile changes nothing" test_unknown_profile
 t "link: works outside a git repo" test_outside_git
 t "link: works through a symlink to the script" test_symlinked_script
+t "link/unlink: repair and remove links left by a moved repo" test_moved_repo
+t "link: a symlink into another folder stays untouched" test_other_link_is_foreign
 
 if [ "$fails" = 0 ]; then echo "all tests passed"; else echo "$fails failure(s)"; exit 1; fi

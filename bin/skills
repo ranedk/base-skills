@@ -66,13 +66,24 @@ check_profiles() {
 	done
 }
 
-# What a path holds: missing, link (symlink to this repo), copy (unchanged
-# copy made by link --copy), stale (copy made by link --copy, changed since),
-# or foreign (anything link did not create).
+# What a path holds: missing, link (symlink to this repo), moved (symlink to
+# skills/<name> in another agent-skills checkout, or to a path that no longer
+# exists, as after moving the repo), copy (unchanged copy made by link --copy),
+# stale (copy made by link --copy, changed since), or foreign (anything link
+# did not create).
 kind() {
 	path=$1 name=$2
 	if [ -L "$path" ]; then
-		if [ "$(readlink "$path")" = "$REPO/skills/$name" ]; then echo link; else echo foreign; fi
+		target=$(readlink "$path")
+		if [ "$target" = "$REPO/skills/$name" ]; then
+			echo link
+		else
+			case $target in
+			/*/skills/"$name")
+				if [ ! -e "$target" ] || [ -f "${target%/skills/"$name"}/skills.json" ]; then echo moved; else echo foreign; fi ;;
+			*) echo foreign ;;
+			esac
+		fi
 	elif [ ! -e "$path" ]; then
 		echo missing
 	elif [ -d "$path" ] && [ -f "$path/$MARKER" ]; then
@@ -134,6 +145,9 @@ cmd_link() {
 			k=$(kind "$d/$name" "$name")
 			case $k in
 			missing) todo="$todo $d/$name" ;;
+			moved)
+				[ "$copy" = 0 ] || die "$d/$name is a link to $(readlink "$d/$name"); unlink it first to make a copy"
+				todo="$todo $d/$name" ;;
 			"$want") ;;
 			link | copy) die "$d/$name is already linked as a $k; unlink it first to change how it is linked" ;;
 			stale) die "$d/$name is a copy that differs from $REPO/skills/$name; nothing was changed" ;;
@@ -145,6 +159,7 @@ cmd_link() {
 	for path in $todo; do
 		name=$(basename "$path")
 		mkdir -p "$(dirname "$path")"
+		[ -L "$path" ] && rm "$path" # a moved link, checked above
 		if [ "$copy" = 1 ]; then
 			cp -R "$REPO/skills/$name" "$path"
 			echo "Copied by 'skills link --copy' from agent-skills. 'skills unlink' removes it while it is unchanged." >"$path/$MARKER"
@@ -189,7 +204,7 @@ cmd_unlink() {
 		for d in $DIRS; do
 			case $(kind "$d/$name" "$name") in
 			missing) ;;
-			link | copy) todo="$todo $d/$name" ;;
+			link | copy | moved) todo="$todo $d/$name" ;;
 			stale) die "$d/$name is a copy that was changed after linking; nothing was removed" ;;
 			*) die "$d/$name was not created by skills link; nothing was removed" ;;
 			esac
@@ -236,7 +251,7 @@ cmd_list() {
 		done
 		echo "  description total: $total chars"
 	done
-	echo "(link and copy states are shown as Claude Code/Codex)"
+	echo "(states are shown as Claude Code/Codex; 'moved' means a link into an old location of agent-skills: run link again to fix it)"
 }
 
 case ${1:-} in
