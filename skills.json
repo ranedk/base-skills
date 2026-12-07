@@ -33,13 +33,18 @@
       "requires": [
         "grilling"
       ]
+    },
+    "codebase-design": {
+      "source": "mattpocock",
+      "path": "skills/engineering/codebase-design"
     }
   },
   "profiles": {
     "core": [
       "create-prd",
       "grilling",
-      "grill-me"
+      "grill-me",
+      "codebase-design"
     ]
   }
 }
