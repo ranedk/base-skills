@@ -47,6 +47,7 @@
     }
   },
   "skills": {
+    "r-align-entire-repo": {},
     "r-create-prd": {
       "origin": {
         "source": "pm-skills",
@@ -160,7 +161,8 @@
       "r-go-testing",
       "r-go-debugging",
       "r-go-review",
-      "r-go-security"
+      "r-go-security",
+      "r-align-entire-repo"
     ],
     "go": [
       "r-go-concurrency",

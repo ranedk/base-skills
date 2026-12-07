@@ -8,13 +8,15 @@ Skills for Claude Code and Codex, for one stack: Go services on PostgreSQL, Supa
 
 | Profile | Skills | Use in |
 | --- | --- | --- |
-| `core` | `r-create-prd`, `r-grilling`, `r-docs`, `r-simple-english`, `r-go-design`, `r-go-errors`, `r-go-testing`, `r-go-debugging`, `r-go-review`, `r-go-security` | Every project (install globally) |
+| `core` | `r-create-prd`, `r-grilling`, `r-docs`, `r-simple-english`, `r-go-design`, `r-go-errors`, `r-go-testing`, `r-go-debugging`, `r-go-review`, `r-go-security`, `r-align-entire-repo` | Every project (install globally) |
 | `go` | `r-go-concurrency`, `r-go-safety`, `r-go-observability` | Go services |
 | `postgres` | `r-go-postgres` | Postgres, Supabase or TimescaleDB |
 | `sqlite` | `r-go-sqlite` | SQLite |
 | `frontend` | `r-frontend-design`, `r-vue`, `r-nuxt` | Vue or Nuxt frontends |
 
 `skills.json` lists the skills in each profile.
+
+Agents load a skill on their own when a request matches its description, and any skill can be started by name (`/r-go-review` in Claude Code). `r-align-entire-repo` only starts by name: it audits a whole project against every skill that applies, reports numbered findings, and changes only what you approve.
 
 ## Install
 

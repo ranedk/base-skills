@@ -1,0 +1,5 @@
+interface:
+  display_name: "Align Entire Repo"
+  short_description: "Audit a project against every r- skill and fix it in approved batches"
+policy:
+  allow_implicit_invocation: false
