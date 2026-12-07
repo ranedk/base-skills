@@ -24,6 +24,14 @@
       "license_files": [
         "LICENSE"
       ]
+    },
+    "sentry": {
+      "repo": "https://github.com/getsentry/skills",
+      "commit": "a582c51ee29d0f35e6ac321340796f77d43da733",
+      "license": "Apache-2.0",
+      "license_files": [
+        "LICENSE"
+      ]
     }
   },
   "skills": {
@@ -64,6 +72,15 @@
     "code-review": {
       "source": "mattpocock",
       "path": "skills/engineering/code-review"
+    },
+    "security-review": {
+      "source": "sentry",
+      "path": "skills/security-review",
+      "license": "CC-BY-SA-4.0 (OWASP-derived references) + Apache-2.0",
+      "license_files": {
+        "LICENSE": "skills/security-review/LICENSE",
+        "LICENSE-Apache-2.0": "LICENSE"
+      }
     }
   },
   "profiles": {
@@ -76,7 +93,8 @@
       "api-and-interface-design",
       "writing-tests",
       "diagnosing-bugs",
-      "code-review"
+      "code-review",
+      "security-review"
     ]
   }
 }
