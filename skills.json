@@ -26,12 +26,20 @@
     "grilling": {
       "source": "mattpocock",
       "path": "skills/productivity/grilling"
+    },
+    "grill-me": {
+      "source": "mattpocock",
+      "path": "skills/productivity/grill-me",
+      "requires": [
+        "grilling"
+      ]
     }
   },
   "profiles": {
     "core": [
       "create-prd",
-      "grilling"
+      "grilling",
+      "grill-me"
     ]
   }
 }
