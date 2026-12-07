@@ -1,6 +1,6 @@
 ---
 name: r-go-testing
-description: Write a small set of relevant Go tests after the code works, and fix flaky or duplicate tests. Use after implementing a feature or fixing a bug, when asked to add or review tests, or when a suite is flaky, slow or fails many tests for one cause. Picks tests by risk, gives each one a single reason to fail, and never aims at coverage.
+description: Write a small set of relevant Go tests after the code works, and fix flaky, slow or duplicate tests. Use after implementing a feature or fixing a bug, when asked to add, review or fix tests, when tests are flaky or fail in CI but pass locally, or when many tests fail for one cause. Picks tests by risk, gives each one a single reason to fail, and never aims at coverage.
 ---
 
 # Go Testing

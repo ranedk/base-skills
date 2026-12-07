@@ -1,6 +1,6 @@
 ---
 name: r-go-postgres
-description: Go with PostgreSQL, Supabase or TimescaleDB through pgx. Use when writing, reviewing or debugging queries, transactions, connection pools, the schema file, row-level security, hypertables or database tests in Go. Never writes migrations unless the user asks.
+description: Go with PostgreSQL, Supabase or TimescaleDB through pgx. Use when writing, reviewing or debugging queries, transactions, concurrent updates (lost updates, double spending, overdrafts, deadlocks), connection pools, the schema file, row-level security, hypertables or database tests in Go. Never writes migrations unless the user asks.
 ---
 
 # Go with PostgreSQL

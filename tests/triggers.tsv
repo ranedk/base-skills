@@ -1,0 +1,37 @@
+# expected skill	profiles to link (core is always linked)	prompt
+r-create-prd	go	I want to add team invitations to the app. Before we build anything, help me write up what we are building and why.
+r-create-prd	go	Write a spec for a usage-based billing feature.
+r-grilling	go	Grill me on my plan to split the orders service into two services.
+r-grilling	go	Stress-test my idea of caching every API response for 10 minutes. Ask me hard questions.
+r-docs	go	We say customer, account and user for the same thing. Sort out the terminology.
+r-docs	go	We decided to keep using SQLite instead of moving to Postgres. Record that decision.
+r-simple-english	go	Rewrite the README so readers who are not native English speakers understand it.
+r-simple-english	go	Make this runbook plain and remove the jargon.
+r-go-design	go	Add a package that sends invoices, and decide where the interfaces go.
+r-go-design	go	Design the HTTP API for creating and listing orders.
+r-go-errors	go	Fix the error handling in the payments package: errors are logged twice and returned without context.
+r-go-errors	go	Add a NotFound error that handlers can check for.
+r-go-testing	go	I finished the discount calculation. Add tests for it.
+r-go-testing	go	The order tests are flaky in CI. Fix them.
+r-go-debugging	go	The /orders endpoint became slow after yesterday's deploy. Find out why.
+r-go-debugging	go	The worker panics sometimes in production. Debug it.
+r-go-review	go	Review my changes since main.
+r-go-review	go	Review this branch before I open the pull request.
+r-go-security	go	Check the login handler for security vulnerabilities.
+r-go-security	go	Do a security review of the file upload endpoint.
+r-go-concurrency	go	Process the uploaded files in parallel, with at most 8 at a time.
+r-go-concurrency	go	Two goroutines update the same map and the race detector complains. Fix it.
+r-go-safety	go	The cache package panics with assignment to entry in nil map.
+r-go-safety	go	A slice we pass to two functions gets corrupted after append.
+r-go-observability	go	Add request logging and Prometheus metrics to the HTTP server.
+r-go-observability	go	Make sure passwords and tokens never appear in our logs.
+r-go-postgres	go postgres	Add a query that lists a user's orders from Postgres, newest first.
+r-go-postgres	go postgres	Transfers sometimes overdraw an account when two run at once. Fix the transaction.
+r-go-sqlite	go sqlite	Add a function that saves an order to our SQLite database.
+r-go-sqlite	go sqlite	We get database is locked errors under load.
+r-frontend-design	frontend	Design a landing page for the app.
+r-frontend-design	frontend	The settings screen looks generic. Give it a distinct look.
+r-vue	frontend	Add a Vue component that shows a filterable list of orders.
+r-vue	frontend	This component re-renders too often. Fix its reactivity.
+r-nuxt	frontend	On the orders page of our Nuxt app, load the orders from the Go API.
+r-nuxt	frontend	We get hydration mismatch warnings in the Nuxt app.

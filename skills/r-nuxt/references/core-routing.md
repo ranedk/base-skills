@@ -34,7 +34,7 @@ Return `navigateTo(...)` to redirect, `abortNavigation()` to stop, nothing to co
 definePageMeta({
   middleware: ['auth'],
   layout: { name: 'panel', props: { sidebar: true } }, // typed from the layout's defineProps (4.4+)
-  validate: route => /^\d+$/.test(String(route.params.id)), // false → 404
+  validate: route => 'id' in route.params && /^\d+$/.test(String(route.params.id)), // false → 404
 })
 ```
 

@@ -24,7 +24,7 @@ const virtualizer = useVirtualizer(computed(() => ({
     <div :style="{ height: `${virtualizer.getTotalSize()}px`, position: 'relative' }">
       <div
         v-for="row in virtualizer.getVirtualItems()"
-        :key="row.key"
+        :key="String(row.key)"
         :style="{ position: 'absolute', top: 0, left: 0, width: '100%', transform: `translateY(${row.start}px)` }"
       >
         <UserCard :user="users[row.index]" />

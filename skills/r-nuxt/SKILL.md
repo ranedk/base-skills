@@ -5,7 +5,7 @@ description: Nuxt 4 and 5 apps - directory layout, routing, useFetch and useAsyn
 
 # Nuxt
 
-The references describe Nuxt 5. Check `nuxt` in `package.json` first.
+The references describe Nuxt 5, checked against nightly `5.0.0-2612070914-26b4775` (Nuxt 5 is published only as `nuxt-nightly@5x`). Check `nuxt` in `package.json` first.
 
 - **Both versions:** Vue code lives under `app/` (`~` and `@` point there); `server/`, `shared/`, `public/` and `nuxt.config.ts` stay at the root (`~~`, `@@`).
 - **Nuxt 5:** Nitro v3 (h3 v2, Web-standard `Request` and `Response`), server utilities imported from `nuxt/server`, typed and case-sensitive routes, `$fetch` and `useFetch` typed from route types, Vite 8, Node 22.19+.
