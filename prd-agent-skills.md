@@ -4,7 +4,7 @@ Dec 7, 2026 · @Dev
 
 ## Summary
 
-Build one private git repo, `agent-skills`, that holds every skill used across projects. A small script links the right set into each project for both Claude Code and Codex. Version 1 ships 24 skills: 19 copied from public repos at fixed commits, and five written in-house: `r-writing-tests`, `r-golang-testing`, `r-golang-observability`, `r-golang-postgres` and `r-golang-sqlite`. Every skill this repo adds is named with the prefix `r-`. The repo is under the MIT licence; copied skills keep their own licences.
+Build one private git repo, `agent-skills`, that holds every skill used across projects. A small script links the right set into each project for both Claude Code and Codex. Version 1 ships 22 skills: 17 copied from public repos at fixed commits, and five written in-house: `r-writing-tests`, `r-golang-testing`, `r-golang-observability`, `r-golang-postgres` and `r-golang-sqlite`. Every skill this repo adds is named with the prefix `r-`. The repo is under the MIT licence; copied skills keep their own licences.
 
 ### Problem
 
@@ -88,7 +88,7 @@ Here `<name>` is the prefixed name, such as `r-golang-testing`. Links are symlin
 
 ## Base skills
 
-Skills are grouped into seven profiles. `core` goes on globally; each project adds the profiles for its stack. The table gives upstream names; each is installed with the `r-` prefix (see Naming).
+Skills are grouped into six profiles. `core` goes on globally; each project adds the profiles for its stack. The table gives upstream names; each is installed with the `r-` prefix (see Naming).
 
 | Profile | Skills | Count | Description size (characters) |
 | --- | --- | --- | --- |
@@ -98,7 +98,6 @@ Skills are grouped into seven profiles. `core` goes on globally; each project ad
 | `sqlite` | `golang-sqlite` (custom) | 1 | 352 |
 | `design` | `frontend-design` | 1 | 204 |
 | `vue` | `vue-best-practices`, `nuxt` | 2 | 483 |
-| `svelte` | `svelte-core-bestpractices`, `svelte-code-writer` | 2 | 543 |
 
 `tdd` from `mattpocock/skills` was reviewed and replaced by the custom `r-writing-tests`: tests are written after the implementation, chosen by risk, and each one has a single reason to fail. Coverage and test count are not goals.
 
@@ -121,7 +120,6 @@ These commits were the latest on 7 December 2026.
 | [anthropics/skills](https://github.com/anthropics/skills) | `skills/` | `c82f95bc9d46711013adb11f692bcd915f559ce0` | Apache 2.0 (`frontend-design`) |
 | [vuejs-ai/skills](https://github.com/vuejs-ai/skills) | `skills/` | `198f0cd8f7f9c0a3d9b566ccc16de6677519ee78` | MIT |
 | [antfu/skills](https://github.com/antfu/skills) | `skills/` | `891e3274dce6202665d6ad8bf5c5e629c102f31f` | MIT |
-| [sveltejs/ai-tools](https://github.com/sveltejs/ai-tools) | `tools/skills/` | `5c3ad9bac30f332e3e539d0a36a2c7822c44def2` | MIT |
 
 ### Naming
 
@@ -146,7 +144,7 @@ The manifest key is the prefixed name, and `upstream_name` keeps the original.
 - **`supabase-postgres-best-practices` is left out.** Almost all of it is general Postgres advice that `r-golang-postgres` already covers, and it asks to be loaded before writing migrations. Its Supabase-specific advice on row-level security is in `r-golang-postgres/references/pgx.md`.
 - **`postgres-database-migration` (timescale/pg-aiguide) is left out.** It writes migrations, which the database rules forbid. TimescaleDB practices are in `r-golang-postgres/references/timescale.md` instead.
 - **`code-review` expects an issue tracker.** Upstream sets this up with `/setup-matt-pocock-skills`, which is not included. The project `AGENTS.md` names the tracker instead.
-- **`svelte-code-writer` runs `npx @sveltejs/mcp`.** It needs Node and network access.
+- **Svelte is left out.** The `svelte` profile was dropped; add it back later if a project needs it.
 - **`golang-how-to` is left out.** It routes to the full Go pack, most of which is not installed here. `AGENTS.md` does the routing.
 - **Impeccable is not copied.** It includes an engine binary and an optional hook, so install it per frontend project with `npx impeccable install`.
 
@@ -312,7 +310,7 @@ These rules guide the agent but do not force it. A rule that must never be broke
 Each step leaves the repo usable.
 
 1. **Set up the repo.** Create the layout, `README.md`, `AGENTS.md`, `CLAUDE.md` and a complete `skills.json`. Save this PRD as `docs/PRD.md`.
-2. **Copy the skills.** Build `sync` and `check`, then commit the 19 upstream skills with their licences, and `r-writing-tests`.
+2. **Copy the skills.** Build `sync` and `check`, then commit the 17 upstream skills with their licences, and `r-writing-tests`.
 3. **Link them.** Build `link`, `unlink` and `list`, and test both agents.
 4. **Write `r-golang-testing`, `r-golang-observability`, `r-golang-postgres` and `r-golang-sqlite`.** Add them to their profiles and finish `templates/AGENTS.md`.
 5. **Try it on one real project.** Use it for a week, then remove skills that never trigger or trigger wrongly.
@@ -347,5 +345,4 @@ Version 1 is done when all of these pass:
 | Decision | Default if not decided | Needed by |
 | --- | --- | --- |
 | Which project to try first | A Go service that uses Postgres or SQLite | Step 5 |
-| Vue or Svelte for that project | Keep both profiles and link one | Step 5 |
 | Whether teammates will use the repo | Personal use, with symlinks | Step 3 |
