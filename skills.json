@@ -37,6 +37,10 @@
     "codebase-design": {
       "source": "mattpocock",
       "path": "skills/engineering/codebase-design"
+    },
+    "domain-modeling": {
+      "source": "mattpocock",
+      "path": "skills/engineering/domain-modeling"
     }
   },
   "profiles": {
@@ -44,7 +48,8 @@
       "create-prd",
       "grilling",
       "grill-me",
-      "codebase-design"
+      "codebase-design",
+      "domain-modeling"
     ]
   }
 }
