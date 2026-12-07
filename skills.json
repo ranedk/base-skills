@@ -74,116 +74,116 @@
   },
   "skills": {
     "r-create-prd": {
-      "source": "pm-skills",
-      "path": "pm-execution/skills/create-prd",
-      "upstream_name": "create-prd"
-    },
-    "r-grilling": {
-      "source": "mattpocock",
-      "path": "skills/productivity/grilling",
-      "upstream_name": "grilling"
-    },
-    "r-grill-me": {
-      "source": "mattpocock",
-      "path": "skills/productivity/grill-me",
-      "requires": [
-        "r-grilling"
-      ],
-      "upstream_name": "grill-me"
-    },
-    "r-codebase-design": {
-      "source": "mattpocock",
-      "path": "skills/engineering/codebase-design",
-      "upstream_name": "codebase-design"
-    },
-    "r-domain-modeling": {
-      "source": "mattpocock",
-      "path": "skills/engineering/domain-modeling",
-      "upstream_name": "domain-modeling"
-    },
-    "r-api-and-interface-design": {
-      "source": "addyosmani",
-      "path": "skills/api-and-interface-design",
-      "upstream_name": "api-and-interface-design"
-    },
-    "r-writing-tests": {
-      "source": "custom"
-    },
-    "r-diagnosing-bugs": {
-      "source": "mattpocock",
-      "path": "skills/engineering/diagnosing-bugs",
-      "upstream_name": "diagnosing-bugs"
-    },
-    "r-code-review": {
-      "source": "mattpocock",
-      "path": "skills/engineering/code-review",
-      "upstream_name": "code-review"
-    },
-    "r-security-review": {
-      "source": "sentry",
-      "path": "skills/security-review",
-      "license": "CC-BY-SA-4.0 (OWASP-derived references) + Apache-2.0",
-      "license_files": {
-        "LICENSE": "skills/security-review/LICENSE",
-        "LICENSE-Apache-2.0": "LICENSE"
-      },
-      "upstream_name": "security-review"
-    },
-    "r-documentation-and-adrs": {
-      "source": "addyosmani",
-      "path": "skills/documentation-and-adrs",
-      "upstream_name": "documentation-and-adrs"
-    },
-    "r-simple-english": {
-      "source": "simpleenglish",
-      "path": "skills/simple-english",
-      "upstream_name": "simple-english"
-    },
-    "r-golang-error-handling": {
-      "source": "samber-go",
-      "path": "skills/golang-error-handling",
-      "upstream_name": "golang-error-handling"
-    },
-    "r-golang-postgres": {
-      "source": "custom"
-    },
-    "r-golang-sqlite": {
-      "source": "custom"
-    },
-    "r-golang-concurrency": {
-      "source": "samber-go",
-      "path": "skills/golang-concurrency",
-      "upstream_name": "golang-concurrency"
-    },
-    "r-golang-safety": {
-      "source": "samber-go",
-      "path": "skills/golang-safety",
-      "upstream_name": "golang-safety"
-    },
-    "r-golang-testing": {
-      "source": "custom"
-    },
-    "r-golang-observability": {
-      "source": "custom"
-    },
-    "r-frontend-design": {
-      "source": "anthropics",
-      "path": "skills/frontend-design",
-      "upstream_name": "frontend-design",
-      "license": "Apache-2.0",
-      "license_files": {
-        "LICENSE.txt": "skills/frontend-design/LICENSE.txt"
+      "origin": {
+        "source": "pm-skills",
+        "path": "pm-execution/skills/create-prd"
       }
     },
+    "r-grilling": {
+      "origin": {
+        "source": "mattpocock",
+        "path": "skills/productivity/grilling"
+      }
+    },
+    "r-grill-me": {
+      "origin": {
+        "source": "mattpocock",
+        "path": "skills/productivity/grill-me"
+      },
+      "requires": [
+        "r-grilling"
+      ]
+    },
+    "r-codebase-design": {
+      "origin": {
+        "source": "mattpocock",
+        "path": "skills/engineering/codebase-design"
+      }
+    },
+    "r-domain-modeling": {
+      "origin": {
+        "source": "mattpocock",
+        "path": "skills/engineering/domain-modeling"
+      }
+    },
+    "r-api-and-interface-design": {
+      "origin": {
+        "source": "addyosmani",
+        "path": "skills/api-and-interface-design"
+      }
+    },
+    "r-writing-tests": {},
+    "r-diagnosing-bugs": {
+      "origin": {
+        "source": "mattpocock",
+        "path": "skills/engineering/diagnosing-bugs"
+      }
+    },
+    "r-code-review": {
+      "origin": {
+        "source": "mattpocock",
+        "path": "skills/engineering/code-review"
+      }
+    },
+    "r-security-review": {
+      "origin": {
+        "source": "sentry",
+        "path": "skills/security-review"
+      },
+      "license": "CC-BY-SA-4.0 (OWASP-derived references) + Apache-2.0"
+    },
+    "r-documentation-and-adrs": {
+      "origin": {
+        "source": "addyosmani",
+        "path": "skills/documentation-and-adrs"
+      }
+    },
+    "r-simple-english": {
+      "origin": {
+        "source": "simpleenglish",
+        "path": "skills/simple-english"
+      }
+    },
+    "r-golang-error-handling": {
+      "origin": {
+        "source": "samber-go",
+        "path": "skills/golang-error-handling"
+      }
+    },
+    "r-golang-postgres": {},
+    "r-golang-sqlite": {},
+    "r-golang-concurrency": {
+      "origin": {
+        "source": "samber-go",
+        "path": "skills/golang-concurrency"
+      }
+    },
+    "r-golang-safety": {
+      "origin": {
+        "source": "samber-go",
+        "path": "skills/golang-safety"
+      }
+    },
+    "r-golang-testing": {},
+    "r-golang-observability": {},
+    "r-frontend-design": {
+      "origin": {
+        "source": "anthropics",
+        "path": "skills/frontend-design"
+      },
+      "license": "Apache-2.0"
+    },
     "r-vue-best-practices": {
-      "source": "vuejs",
-      "path": "skills/vue-best-practices",
-      "upstream_name": "vue-best-practices"
+      "origin": {
+        "source": "vuejs",
+        "path": "skills/vue-best-practices"
+      }
     },
     "r-nuxt": {
-      "source": "antfu",
-      "path": "skills/nuxt",
-      "upstream_name": "nuxt"
+      "origin": {
+        "source": "antfu",
+        "path": "skills/nuxt"
+      }
     }
   },
   "profiles": {
@@ -214,10 +214,8 @@
     "sqlite": [
       "r-golang-sqlite"
     ],
-    "design": [
-      "r-frontend-design"
-    ],
-    "vue": [
+    "frontend": [
+      "r-frontend-design",
       "r-vue-best-practices",
       "r-nuxt"
     ]
