@@ -32,6 +32,14 @@
       "license_files": [
         "LICENSE"
       ]
+    },
+    "simpleenglish": {
+      "repo": "https://github.com/AminBlg/SimpleEnglish",
+      "commit": "300432a9e4c473229a7049ab61b8ca2522d9214c",
+      "license": "MIT",
+      "license_files": [
+        "LICENSE"
+      ]
     }
   },
   "skills": {
@@ -95,6 +103,11 @@
       "source": "addyosmani",
       "path": "skills/documentation-and-adrs",
       "upstream_name": "documentation-and-adrs"
+    },
+    "r-simple-english": {
+      "source": "simpleenglish",
+      "path": "skills/simple-english",
+      "upstream_name": "simple-english"
     }
   },
   "profiles": {
@@ -109,7 +122,8 @@
       "r-diagnosing-bugs",
       "r-code-review",
       "r-security-review",
-      "r-documentation-and-adrs"
+      "r-documentation-and-adrs",
+      "r-simple-english"
     ]
   }
 }
