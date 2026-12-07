@@ -81,6 +81,10 @@
         "LICENSE": "skills/security-review/LICENSE",
         "LICENSE-Apache-2.0": "LICENSE"
       }
+    },
+    "documentation-and-adrs": {
+      "source": "addyosmani",
+      "path": "skills/documentation-and-adrs"
     }
   },
   "profiles": {
@@ -94,7 +98,8 @@
       "writing-tests",
       "diagnosing-bugs",
       "code-review",
-      "security-review"
+      "security-review",
+      "documentation-and-adrs"
     ]
   }
 }
