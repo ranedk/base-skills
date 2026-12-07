@@ -14,26 +14,30 @@ Audit first, change second. Nothing changes until the user picks which findings 
 - Read `AGENTS.md`, its project facts (test command, lint command), `README.md`, ADRs in `docs/adr/` and `GLOSSARY.md`.
 - Run the build, `go vet ./...`, the tests and the linter. Record what fails before any change, so later failures are not blamed on the alignment.
 
-## 2. Choose the skills
+## 2. Install the project's skills
 
-Use only skills that are installed (`.claude/skills/r-*` or `~/.claude/skills/r-*`) and that match the stack:
+Find the `agent-skills` repo: resolve this skill's own folder (`readlink ~/.claude/skills/r-align-entire-repo`, or the same under `.claude/skills/` or `~/.agents/skills/`) and go up two folders. Read its `skills.json`; `core` is installed globally, so offer the other profiles.
 
-| The repo has | Skills |
+Detect the stack:
+
+| The repo has | Profile |
 | --- | --- |
-| `go.mod` | `r-go-errors`, `r-go-safety`, `r-go-concurrency`, `r-go-design`, `r-go-testing`, `r-go-security`, `r-go-observability` |
-| `pgx`, `lib/pq` or a Supabase connection | `r-go-postgres` |
-| `modernc.org/sqlite` or `mattn/go-sqlite3` | `r-go-sqlite` |
-| `.vue` files | `r-vue`, `r-frontend-design` (interface copy only, no redesign) |
-| `nuxt` in `package.json` | `r-nuxt` |
-| Docs, ADRs, a glossary | `r-docs`, and `r-simple-english` for user-facing docs |
+| `go.mod` | `go` |
+| `pgx`, `lib/pq` or a Supabase connection | `postgres` |
+| `modernc.org/sqlite` or `mattn/go-sqlite3` | `sqlite` |
+| `.vue` files or `nuxt` in `package.json` | `frontend` |
 
-Tell the user the list before auditing.
+Ask which profiles to install as one multi-select question, with the agent's question tool (`AskUserQuestion` in Claude Code): one option per profile, its skills in the option's description, and "(Recommended)" on profiles the stack matches. A question holds at most 4 options; with more profiles, split them over two questions. Without a question tool, show a numbered list and ask for the numbers.
+
+Run `<repo>/bin/skills link <chosen profiles>` in the project root and show its output. If it stops on a clash, report the path and continue with the skills already installed. Do not unlink profiles the user did not choose.
+
+The audit uses `core` plus the chosen profiles. From `frontend`, `r-frontend-design` checks interface copy only, never a redesign. User-facing docs also get `r-simple-english`. Tell the user the final list of skills.
 
 ## 3. Audit in parallel
 
 Start one sub-agent per area, each with a fresh context: Go code (errors, safety, concurrency), design and HTTP API, database, observability, security, tests, docs, frontend. Skip areas the repo does not have. Give each:
 
-- The path of each skill's `SKILL.md` to read first, and its `references/` folder
+- The path of each skill's `SKILL.md` to read first, and its `references/` folder. Sub-agents read skills by path, so skills linked in step 2 work at once.
 - The folders to scan, and the project's `AGENTS.md` and ADRs
 - This brief: "Find where the code, tests or docs break a rule in these skills. For each finding give file:line, the skill and the rule, what to change, and its kind: `safe` (no change in behavior), `behavior` (changes what the program does), or `decision` (changes an API, the schema, a dependency or a documented choice). Skip anything the formatter or linter already enforces. Where an ADR or `AGENTS.md` deliberately differs from a skill, report it as `kept by decision` and suggest no change. Report real deviations only, most important first, at most 30."
 

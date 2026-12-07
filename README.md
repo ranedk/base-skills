@@ -16,7 +16,7 @@ Skills for Claude Code and Codex, for one stack: Go services on PostgreSQL, Supa
 
 `skills.json` lists the skills in each profile.
 
-Agents load a skill on their own when a request matches its description, and any skill can be started by name (`/r-go-review` in Claude Code). `r-align-entire-repo` only starts by name: it audits a whole project against every skill that applies, reports numbered findings, and changes only what you approve.
+Agents load a skill on their own when a request matches its description, and any skill can be started by name (`/r-go-review` in Claude Code). `r-align-entire-repo` only starts by name: it asks which profiles to install in the project (stack matches are recommended), links them with `bin/skills`, audits the project against them, reports numbered findings, and changes only what you approve.
 
 ## Install
 
